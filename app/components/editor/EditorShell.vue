@@ -1,58 +1,94 @@
 <script setup lang="ts">
-import { Monitor, Smartphone, Tablet, type LucideIcon } from '@lucide/vue'
-import { devices, type Device } from '~/types/device'
+import { Layers, Settings2, X } from '@lucide/vue'
+import type { Device } from '~/types/device'
 
-const deviceIcons = {
-  Desktop: Monitor,
-  Tablet,
-  Mobile: Smartphone,
-} satisfies Record<Device, LucideIcon>
+const panels = [
+  { id: 'layers', title: 'Layers', icon: Layers },
+  { id: 'inspector', title: 'Inspector', icon: Settings2 },
+] as const
 
-const deviceWidths = {
-  Desktop: 1160,
-  Tablet: 700,
-  Mobile: 390,
-} satisfies Record<Device, number>
+type PanelId = (typeof panels)[number]['id']
 
 const device = ref<Device>('Desktop')
-const previewMaxWidth = computed(() => `${deviceWidths[device.value]}px`)
+const activePanel = ref<PanelId | null>(null)
+
+function closePanel() {
+  if (!activePanel.value) return
+  document.getElementById(`${activePanel.value}-toggle`)?.focus()
+  activePanel.value = null
+}
+
+async function togglePanel(id: PanelId) {
+  if (activePanel.value === id) return closePanel()
+
+  activePanel.value = id
+  await nextTick()
+  document.getElementById(`${id}-close`)?.focus()
+}
+
+onMounted(() => {
+  const narrowScreen = window.matchMedia('(max-width: 960px)')
+  const resetPanel = () => {
+    activePanel.value = null
+  }
+
+  narrowScreen.addEventListener('change', resetPanel)
+  onBeforeUnmount(() => narrowScreen.removeEventListener('change', resetPanel))
+})
 </script>
 
 <template>
-  <div class="editor">
-    <header class="toolbar">
-      <h1>Storefront Builder</h1>
-      <UiSegmentedControl
-        v-slot="{ option }"
-        v-model="device"
-        :options="devices"
-        aria-label="Preview device"
-      >
-        <component
-          :is="deviceIcons[option]"
-          :size="18"
-          :stroke-width="1.75"
-          role="img"
-          :aria-label="option"
+  <div class="editor" @keydown.esc="closePanel">
+    <EditorToolbar v-model:device="device" class="toolbar" />
+
+    <aside
+      v-for="panel in panels"
+      :id="panel.id"
+      :key="panel.id"
+      :class="[panel.id, { open: activePanel === panel.id }]"
+      :aria-labelledby="`${panel.id}-title`"
+    >
+      <header>
+        <h2 :id="`${panel.id}-title`">{{ panel.title }}</h2>
+        <button
+          v-if="activePanel === panel.id"
+          :id="`${panel.id}-close`"
+          type="button"
+          :aria-label="`Close ${panel.title}`"
+          @click="closePanel"
         >
-          <title>{{ option }}</title>
-        </component>
-      </UiSegmentedControl>
-    </header>
-
-    <aside class="layers" aria-labelledby="layers-title">
-      <h2 id="layers-title">Layers</h2>
+          <X :size="18" />
+        </button>
+      </header>
     </aside>
 
-    <main class="canvas">
-      <div class="storefront" :style="{ maxWidth: previewMaxWidth }">
-        {{ device }}
-      </div>
-    </main>
+    <EditorCanvas
+      class="workspace"
+      :device="device"
+      :inert="activePanel !== null"
+    />
 
-    <aside class="inspector" aria-labelledby="inspector-title">
-      <h2 id="inspector-title">Inspector</h2>
-    </aside>
+    <div
+      v-if="activePanel"
+      class="backdrop"
+      aria-hidden="true"
+      @click="closePanel"
+    />
+
+    <nav aria-label="Editor panels">
+      <button
+        v-for="panel in panels"
+        :id="`${panel.id}-toggle`"
+        :key="panel.id"
+        type="button"
+        :aria-controls="panel.id"
+        :aria-expanded="activePanel === panel.id"
+        @click="togglePanel(panel.id)"
+      >
+        <component :is="panel.icon" :size="18" />
+        {{ panel.title }}
+      </button>
+    </nav>
   </div>
 </template>
 
@@ -63,27 +99,30 @@ const previewMaxWidth = computed(() => `${deviceWidths[device.value]}px`)
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr) 320px;
   grid-template-rows: 68px minmax(0, 1fr);
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'layers canvas inspector';
   background-color: var(--color-surface);
 }
 
 .toolbar {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--color-border);
+  grid-area: toolbar;
 }
 
-h1 {
-  font-size: 16px;
-  font-weight: 620;
-  letter-spacing: -0.45px;
+.workspace {
+  grid-area: canvas;
 }
 
 aside {
   padding: 20px;
   overflow: auto;
+  background-color: var(--color-surface);
+}
+
+aside header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 h2 {
@@ -93,32 +132,99 @@ h2 {
 }
 
 .layers {
+  grid-area: layers;
   border-right: 1px solid var(--color-border);
 }
 
 .inspector {
+  grid-area: inspector;
   border-left: 1px solid var(--color-border);
 }
 
-.canvas {
-  display: flex;
-  justify-content: center;
-  padding: 36px 32px 60px;
-  overflow: auto;
-  background-color: var(--color-canvas);
-  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
-  background-size: 16px 16px;
+nav {
+  display: none;
 }
 
-.storefront {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
-  background-color: var(--color-surface);
-  box-shadow:
-    0 2px 9px #2222390c,
-    0 0 0 1px #26244610;
+@media (max-width: 960px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 60px minmax(0, 1fr) auto;
+    grid-template-areas: 'toolbar' 'canvas' 'dock';
+  }
+
+  aside {
+    display: none;
+    position: absolute;
+    inset-block: 0;
+    max-width: 320px;
+    z-index: 2;
+    padding: 8px 12px 16px 20px;
+  }
+
+  aside.open {
+    display: block;
+    grid-area: canvas;
+  }
+
+  .layers {
+    inset-inline: 0 40px;
+  }
+
+  .inspector {
+    inset-inline: 40px 0;
+    margin-left: auto;
+  }
+
+  .backdrop {
+    grid-area: canvas;
+    z-index: 1;
+    background-color: #12112655;
+  }
+
+  nav {
+    grid-area: dock;
+    display: flex;
+    gap: 8px;
+    padding: 6px 12px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  nav button {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  button:hover {
+    background-color: var(--color-hover);
+  }
+
+  button[aria-expanded='true'] {
+    color: var(--color-primary);
+    background-color: var(--color-primary-light);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+@media (max-width: 640px) {
+  .editor {
+    grid-template-rows: 103px minmax(0, 1fr) auto;
+  }
 }
 </style>
