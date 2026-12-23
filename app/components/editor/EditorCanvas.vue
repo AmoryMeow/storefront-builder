@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { StorefrontBlock } from '#shared/types/storefront'
 import type { Device } from '~/types/device'
 
 const props = defineProps<{
   device: Device
+  blocks: StorefrontBlock[]
 }>()
 
 const deviceWidths = {
@@ -17,7 +19,12 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 <template>
   <main class="canvas">
     <div class="storefront" :style="{ maxWidth: previewMaxWidth }">
-      {{ device }}
+      <template v-for="block in blocks" :key="block.id">
+        <StorefrontHero
+          v-if="block.kind === 'hero' && !block.hidden"
+          :block="block"
+        />
+      </template>
     </div>
   </main>
 </template>
@@ -36,9 +43,7 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 .storefront {
   flex: 1;
   min-width: 0;
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
+  container-type: inline-size;
   background-color: var(--color-surface);
   box-shadow:
     0 2px 9px #2222390c,

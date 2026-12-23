@@ -11,6 +11,7 @@ type PanelId = (typeof panels)[number]['id']
 
 const device = ref<Device>('Desktop')
 const activePanel = ref<PanelId | null>(null)
+const { data: storefront, status, refresh } = await useFetch('/api/storefront')
 
 function closePanel() {
   if (!activePanel.value) return
@@ -60,11 +61,24 @@ onMounted(() => {
           <X :size="18" />
         </button>
       </header>
+      <template v-if="panel.id === 'layers'">
+        <p v-if="status === 'pending'" class="message" role="status">
+          Loading storefront…
+        </p>
+        <div v-else-if="status === 'error'" class="message" role="alert">
+          <p>Could not load the storefront.</p>
+          <button class="retry" type="button" @click="refresh()">
+            Try again
+          </button>
+        </div>
+        <EditorLayers v-else-if="storefront" :blocks="storefront.blocks" />
+      </template>
     </aside>
 
     <EditorCanvas
       class="workspace"
       :device="device"
+      :blocks="storefront?.blocks ?? []"
       :inert="activePanel !== null"
     />
 
@@ -134,6 +148,22 @@ h2 {
 .layers {
   grid-area: layers;
   border-right: 1px solid var(--color-border);
+}
+
+.message {
+  margin-top: 20px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.retry {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-hover);
+  cursor: pointer;
 }
 
 .inspector {
