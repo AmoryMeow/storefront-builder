@@ -1,0 +1,38 @@
+import type { Store } from '#shared/types/store'
+import type { Storefront } from '#shared/types/storefront'
+
+export function createDefaultStorefront(store: Store): Storefront {
+  return {
+    storeId: store.id,
+    blocks: [
+      {
+        id: 'hero',
+        kind: 'hero',
+        hidden: false,
+        title: store.name,
+        eyebrow: '',
+        description: store.description,
+        buttonLabel: '',
+        targetProductId: null,
+        imageUrl: null,
+        textAlign: 'center',
+        headingScalePercent: 100,
+        overlayOpacityPercent: 0,
+        textColor: '#172554',
+        backgroundColor: '#eff6ff',
+      },
+      {
+        id: 'products',
+        kind: 'product-list',
+        hidden: false,
+        title: 'All products',
+        source: { type: 'all' },
+        layout: 'grid',
+        productsPerRow: 3,
+        showPrices: true,
+        textColor: '#111827',
+        backgroundColor: '#ffffff',
+      },
+    ],
+  }
+}

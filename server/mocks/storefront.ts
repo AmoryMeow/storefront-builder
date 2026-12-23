@@ -1,0 +1,65 @@
+import type { SavedStorefront } from '#shared/types/storefront'
+import type { StorefrontVersions } from '../storefront/getEditorStorefront'
+import { store } from './store'
+
+export function createDemoStorefront(): SavedStorefront {
+  return {
+    id: 'storefront-1',
+    storeId: store.id,
+    updatedAt: '2026-12-01T10:00:00Z',
+    blocks: [
+      {
+        id: 'hero-1',
+        kind: 'hero',
+        hidden: false,
+        title: 'Winter Blend',
+        eyebrow: 'Limited edition',
+        description:
+          'Dark chocolate, candied orange and a hint of warming spice.',
+        buttonLabel: 'Shop the blend',
+        targetProductId: 'winter-blend',
+        imageUrl: '/images/hero.webp',
+        textAlign: 'left',
+        headingScalePercent: 100,
+        overlayOpacityPercent: 0,
+        textColor: '#fff9ed',
+        backgroundColor: '#24100b',
+      },
+      {
+        id: 'products-coffee',
+        kind: 'product-list',
+        hidden: false,
+        title: 'Coffee',
+        source: {
+          type: 'filtered',
+          categories: { mode: 'include', ids: ['coffee'] },
+        },
+        layout: 'grid',
+        productsPerRow: 3,
+        showPrices: true,
+        textColor: '#281c15',
+        backgroundColor: '#fffdf8',
+      },
+      {
+        id: 'products-essentials',
+        kind: 'product-list',
+        hidden: false,
+        title: 'Beyond coffee',
+        source: {
+          type: 'filtered',
+          categories: { mode: 'exclude', ids: ['coffee'] },
+        },
+        layout: 'carousel',
+        productsPerRow: 3,
+        showPrices: true,
+        textColor: '#281c15',
+        backgroundColor: '#fffdf8',
+      },
+    ],
+  }
+}
+
+export const storefrontVersions: StorefrontVersions = {
+  draft: null,
+  published: createDemoStorefront(),
+}

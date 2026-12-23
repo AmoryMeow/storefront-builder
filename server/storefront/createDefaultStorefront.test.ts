@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { store } from '../mocks/store'
+import { createDefaultStorefront } from './createDefaultStorefront'
+
+describe('createDefaultStorefront', () => {
+  it('uses the supplied store and its full catalog', () => {
+    const newStore = {
+      ...store,
+      id: 'store-2',
+      name: 'Paper Studio',
+      description: 'Notebooks and stationery.',
+    }
+    const storefront = createDefaultStorefront(newStore)
+
+    expect(storefront.storeId).toBe(newStore.id)
+    expect(storefront.blocks).toMatchObject([
+      {
+        kind: 'hero',
+        title: newStore.name,
+        description: newStore.description,
+        imageUrl: null,
+        targetProductId: null,
+      },
+      {
+        kind: 'product-list',
+        source: { type: 'all' },
+        layout: 'grid',
+      },
+    ])
+    expect(storefront).not.toHaveProperty('id')
+    expect(storefront).not.toHaveProperty('updatedAt')
+  })
+
+  it('creates independent blocks on each call', () => {
+    const first = createDefaultStorefront(store)
+    const second = createDefaultStorefront(store)
+
+    for (const block of first.blocks) {
+      block.title = 'Edited'
+    }
+    first.blocks.pop()
+
+    expect(second.blocks.map((block) => block.title)).toEqual([
+      store.name,
+      'All products',
+    ])
+  })
+})

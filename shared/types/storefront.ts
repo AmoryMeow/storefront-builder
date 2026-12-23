@@ -1,0 +1,41 @@
+import type { ProductSource } from './product'
+
+interface BaseBlock {
+  id: string
+  hidden: boolean
+  title: string
+  textColor: string
+  backgroundColor: string
+}
+
+export interface HeroBlock extends BaseBlock {
+  kind: 'hero'
+  eyebrow: string
+  description: string
+  buttonLabel: string
+  targetProductId: string | null
+  imageUrl: string | null
+  textAlign: 'left' | 'center' | 'right'
+  headingScalePercent: number
+  overlayOpacityPercent: number
+}
+
+export interface ProductListBlock extends BaseBlock {
+  kind: 'product-list'
+  source: ProductSource
+  layout: 'grid' | 'carousel' | 'editorial'
+  productsPerRow: 2 | 3 | 4
+  showPrices: boolean
+}
+
+export type StorefrontBlock = HeroBlock | ProductListBlock
+
+export interface Storefront {
+  storeId: string
+  blocks: StorefrontBlock[]
+}
+
+export interface SavedStorefront extends Storefront {
+  id: string
+  updatedAt: string
+}
