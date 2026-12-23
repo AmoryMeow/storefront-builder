@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { selectProducts } from '../../shared/utils/selectProducts'
+import { products } from '../mocks/products'
+import { productQuery } from './productQuery'
+
+function queryProducts(query: Record<string, string | string[]>) {
+  return selectProducts(products, productQuery.parse(query))
+}
+
+describe('catalog filters', () => {
+  it('returns the full catalog by default and for disabled filters', () => {
+    expect(queryProducts({})).toEqual(products)
+    expect(queryProducts({ inStock: 'false', onSale: 'false' })).toEqual(
+      products,
+    )
+  })
+
+  it('splits the catalog into Coffee and Beyond coffee', () => {
+    const coffee = queryProducts({ category: 'coffee' })
+    const other = queryProducts({ excludeCategory: 'coffee' })
+
+    expect(coffee).toHaveLength(6)
+    expect(coffee.every((product) => product.categoryId === 'coffee')).toBe(
+      true,
+    )
+    expect(other).toEqual(
+      products.filter((product) => !coffee.includes(product)),
+    )
+  })
+
+  it('accepts multiple categories in the same selection', () => {
+    const items = queryProducts({ category: ['mugs', 'brewers'] })
+    expect(items).toEqual(
+      queryProducts({ excludeCategory: ['coffee', 'accessories'] }),
+    )
+    expect(items).toHaveLength(8)
+  })
+
+  it('combines category, stock and discount filters', () => {
+    const items = queryProducts({
+      category: 'coffee',
+      inStock: 'true',
+      onSale: 'true',
+    })
+    expect(items.map((product) => product.id)).toEqual([
+      'winter-blend',
+      'golden-hour',
+    ])
+  })
+
+  it.each([
+    { category: 'coffee', excludeCategory: 'mugs' },
+    { category: 'unknown' },
+    { inStock: 'yes' },
+    { onSale: ['true', 'false'] },
+    { storeId: 'other-store' },
+  ])('rejects invalid query %j', (query) => {
+    expect(productQuery.safeParse(query).success).toBe(false)
+  })
+})
+
+describe('manual selection', () => {
+  it('preserves the chosen order and skips unavailable IDs', () => {
+    const items = selectProducts(products, {
+      type: 'manual',
+      productIds: ['sage-mug', 'missing', 'winter-blend'],
+    })
+    expect(items.map((product) => product.id)).toEqual([
+      'sage-mug',
+      'winter-blend',
+    ])
+  })
+})
