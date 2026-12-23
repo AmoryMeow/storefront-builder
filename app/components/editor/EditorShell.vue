@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Layers, Settings2, X } from '@lucide/vue'
+import type { StorefrontBlock } from '#shared/types/storefront'
 import type { Device } from '~/types/device'
 
 const panels = [
@@ -12,14 +13,19 @@ type PanelId = (typeof panels)[number]['id']
 const device = ref<Device>('Desktop')
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
+const blocks = ref<StorefrontBlock[]>([])
 const selectedBlockId = ref<string | null>(null)
+const selectedBlock = computed(() =>
+  blocks.value.find((block) => block.id === selectedBlockId.value),
+)
 
 watch(
   () => storefront.value?.blocks,
-  (blocks) => {
-    const visible = blocks?.filter((block) => !block.hidden)
-    if (!visible?.some((block) => block.id === selectedBlockId.value)) {
-      selectedBlockId.value = visible?.[0]?.id ?? null
+  (source) => {
+    blocks.value = structuredClone(source ?? [])
+    const visible = blocks.value.filter((block) => !block.hidden)
+    if (!visible.some((block) => block.id === selectedBlockId.value)) {
+      selectedBlockId.value = visible[0]?.id ?? null
     }
   },
   { immediate: true },
@@ -99,17 +105,33 @@ onMounted(() => {
         </div>
         <EditorLayers
           v-else-if="storefront"
-          :blocks="storefront.blocks"
+          :blocks="blocks"
           :selected-block-id="selectedBlockId"
           @select="selectLayer"
         />
       </template>
+      <EditorInspector
+        v-else-if="selectedBlock"
+        :key="selectedBlock.id"
+        v-model:heading="selectedBlock.title"
+        :kind="selectedBlock.kind"
+      >
+        <EditorHeroFields
+          v-if="selectedBlock.kind === 'hero'"
+          v-model:eyebrow="selectedBlock.eyebrow"
+          v-model:description="selectedBlock.description"
+          v-model:button-label="selectedBlock.buttonLabel"
+        />
+      </EditorInspector>
+      <p v-else-if="status === 'success'" class="message">
+        No visible blocks to edit.
+      </p>
     </aside>
 
     <EditorCanvas
       class="workspace"
       :device="device"
-      :blocks="storefront?.blocks ?? []"
+      :blocks="blocks"
       :selected-block-id="selectedBlockId"
       :inert="activePanel !== null"
       @select="selectCanvasBlock"
