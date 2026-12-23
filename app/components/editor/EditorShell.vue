@@ -12,6 +12,32 @@ type PanelId = (typeof panels)[number]['id']
 const device = ref<Device>('Desktop')
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
+const selectedBlockId = ref<string | null>(null)
+
+watch(
+  () => storefront.value?.blocks,
+  (blocks) => {
+    const visible = blocks?.filter((block) => !block.hidden)
+    if (!visible?.some((block) => block.id === selectedBlockId.value)) {
+      selectedBlockId.value = visible?.[0]?.id ?? null
+    }
+  },
+  { immediate: true },
+)
+
+async function selectLayer(id: string) {
+  selectedBlockId.value = id
+  closePanel()
+  await nextTick()
+  document
+    .getElementById(`canvas-block-${id}`)
+    ?.scrollIntoView({ block: 'start' })
+}
+
+function selectCanvasBlock(id: string) {
+  selectedBlockId.value = id
+  document.getElementById(`layer-${id}`)?.scrollIntoView({ block: 'nearest' })
+}
 
 function closePanel() {
   if (!activePanel.value) return
@@ -71,7 +97,12 @@ onMounted(() => {
             Try again
           </button>
         </div>
-        <EditorLayers v-else-if="storefront" :blocks="storefront.blocks" />
+        <EditorLayers
+          v-else-if="storefront"
+          :blocks="storefront.blocks"
+          :selected-block-id="selectedBlockId"
+          @select="selectLayer"
+        />
       </template>
     </aside>
 
@@ -79,7 +110,9 @@ onMounted(() => {
       class="workspace"
       :device="device"
       :blocks="storefront?.blocks ?? []"
+      :selected-block-id="selectedBlockId"
       :inert="activePanel !== null"
+      @select="selectCanvasBlock"
     />
 
     <div
