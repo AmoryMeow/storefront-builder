@@ -178,7 +178,7 @@ h2 {
   }
 }
 
-@container (max-width: 360px) {
+@container (max-width: 380px) {
   .hero {
     --heading-size: 32px;
     padding: 20px 16px;
@@ -190,6 +190,12 @@ h2 {
 
   img {
     object-position: 73% center;
+  }
+}
+
+@container (max-width: 320px) {
+  .hero {
+    --heading-size: 30px;
   }
 }
 </style>

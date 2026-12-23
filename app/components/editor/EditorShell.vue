@@ -114,6 +114,8 @@ onMounted(() => {
         v-else-if="selectedBlock"
         :key="selectedBlock.id"
         v-model:heading="selectedBlock.title"
+        v-model:text-color="selectedBlock.textColor"
+        v-model:background-color="selectedBlock.backgroundColor"
         :kind="selectedBlock.kind"
       >
         <EditorHeroFields
@@ -122,6 +124,21 @@ onMounted(() => {
           v-model:description="selectedBlock.description"
           v-model:button-label="selectedBlock.buttonLabel"
         />
+        <EditorProductListFields
+          v-else-if="selectedBlock.kind === 'product-list'"
+          v-model:products-per-row="selectedBlock.productsPerRow"
+          v-model:show-prices="selectedBlock.showPrices"
+        />
+        <template v-if="selectedBlock.kind === 'hero'" #design>
+          <EditorHeroDesign
+            v-model:text-align="selectedBlock.textAlign"
+            v-model:heading-scale-percent="selectedBlock.headingScalePercent"
+            v-model:overlay-opacity-percent="
+              selectedBlock.overlayOpacityPercent
+            "
+            :has-image="Boolean(selectedBlock.imageUrl)"
+          />
+        </template>
       </EditorInspector>
       <p v-else-if="status === 'success'" class="message">
         No visible blocks to edit.
