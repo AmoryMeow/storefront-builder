@@ -6,11 +6,22 @@
     "dev": "nuxt dev",
     "build": "nuxt build",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "eslint app \"*.{ts,mjs}\"",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write app \"*.{ts,mjs,json}\" README.md",
+    "format:check": "prettier --check app \"*.{ts,mjs,json}\" README.md"
   },
   "dependencies": {
     "nuxt": "^4.7.1",
     "vue": "^3.5.48",
     "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "3.10.3",
+    "typescript": "^6.0.3"
   }
 }
