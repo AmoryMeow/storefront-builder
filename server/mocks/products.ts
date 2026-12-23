@@ -174,5 +174,5 @@ const catalog: CatalogItem[] = [
 export const products: Product[] = catalog.map((item) => ({
   ...item,
   storeId: store.id,
-  imageUrl: null,
+  imageUrl: `/images/products/${item.id}.webp`,
 }))

@@ -14,14 +14,18 @@ const deviceWidths = {
 } satisfies Record<Device, number>
 
 const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
+const visibleBlocks = computed(() =>
+  props.blocks.filter((block) => !block.hidden),
+)
 </script>
 
 <template>
   <main class="canvas">
     <div class="storefront" :style="{ maxWidth: previewMaxWidth }">
-      <template v-for="block in blocks" :key="block.id">
-        <StorefrontHero
-          v-if="block.kind === 'hero' && !block.hidden"
+      <template v-for="block in visibleBlocks" :key="block.id">
+        <StorefrontHero v-if="block.kind === 'hero'" :block="block" />
+        <StorefrontProductList
+          v-else-if="block.kind === 'product-list'"
           :block="block"
         />
       </template>
@@ -32,6 +36,7 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 <style scoped>
 .canvas {
   display: flex;
+  align-items: flex-start;
   justify-content: center;
   padding: 36px 32px 60px;
   overflow: auto;
