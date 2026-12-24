@@ -53,6 +53,25 @@ describe('inspector history', () => {
     expect(editor.createSnapshot()).toEqual(edited)
   })
 
+  it('keeps story text and alignment separate in history', () => {
+    const { editor, history, updateField } = setup()
+    useBlockActions(editor, history).insert('story')
+    const story = editor.selectedBlock.value
+    assert(story?.kind === 'story')
+    const original = editor.createSnapshot()
+
+    updateField(story, 'description', 'Our first roast')
+    updateField(story, 'description', 'Our first roast was in Belgrade.')
+    updateField(story, 'textAlign', 'left')
+    history.undo()
+    expect(editor.selectedBlock.value).toMatchObject({
+      description: 'Our first roast was in Belgrade.',
+      textAlign: 'center',
+    })
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(original)
+  })
+
   it('keeps eyebrow text and icon changes independent in history', () => {
     const { editor, history, hero, updateField } = setup()
     updateField(hero, 'eyebrowIcon', 'coffee')

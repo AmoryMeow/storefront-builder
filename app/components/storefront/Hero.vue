@@ -44,7 +44,9 @@ watch(photo, updateImageLayout)
       @load="updateImageLayout"
       @error="updateImageLayout"
     />
-    <StorefrontTextContent :block="block" :blocks="blocks" />
+    <StorefrontTextContent :block="block">
+      <StorefrontBlockButton :block="block" :blocks="blocks" />
+    </StorefrontTextContent>
   </section>
 </template>
 

@@ -1,24 +1,10 @@
 <script setup lang="ts">
-import type {
-  ImageTextContent,
-  StorefrontBlock,
-} from '#shared/types/storefront'
-import { canShowButton } from '#shared/utils/canShowButton'
+import type { TextContent } from '#shared/types/storefront'
 import { eyebrowIcons } from '~/data/eyebrowIcons'
 
-const props = defineProps<{
-  block: ImageTextContent
-  blocks: readonly StorefrontBlock[]
+defineProps<{
+  block: TextContent
 }>()
-
-const needsProduct = computed(
-  () =>
-    props.block.showButton && props.block.buttonAction.type === 'add-to-cart',
-)
-const { data: products } = await useProductCatalog({ immediate: needsProduct })
-const buttonVisible = computed(() =>
-  canShowButton(props.block, props.blocks, products.value ?? []),
-)
 </script>
 
 <template>
@@ -43,16 +29,7 @@ const buttonVisible = computed(() =>
     <p v-if="block.description" class="description">
       {{ block.description }}
     </p>
-    <span
-      v-if="buttonVisible"
-      class="action"
-      :style="{
-        backgroundColor: block.textColor,
-        color: block.backgroundColor,
-      }"
-    >
-      {{ block.buttonLabel }}
-    </span>
+    <slot />
   </div>
 </template>
 
@@ -88,34 +65,21 @@ h2 {
 }
 
 .description {
-  max-width: 320px;
+  max-width: var(--description-width, 320px);
   font-size: 16px;
   line-height: 1.55;
 }
 
-.action {
-  margin-top: 12px;
-  padding: 13px 24px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 @container (min-width: 940px) {
   .description {
-    max-width: 410px;
+    max-width: var(--description-width, 410px);
     font-size: 20px;
-  }
-
-  .action {
-    padding: 16px 30px;
-    font-size: 16px;
   }
 }
 
 @container (max-width: 720px) {
   .description {
-    max-width: 270px;
+    max-width: var(--description-width, 270px);
     font-size: 14px;
   }
 }
@@ -134,12 +98,6 @@ h2 {
   .description {
     font-size: 13px;
     text-wrap: balance;
-  }
-
-  .action {
-    margin-top: 6px;
-    padding: 11px 16px;
-    font-size: 12px;
   }
 }
 

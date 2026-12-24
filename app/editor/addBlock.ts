@@ -53,6 +53,21 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         textColor: '#fff9ed',
         backgroundColor: '#8d3d25',
       }
+    case 'story':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'A slower morning',
+        eyebrow: 'Our story',
+        eyebrowIcon: 'none',
+        description:
+          'At Morrow, we roast small batches of coffee in Belgrade. Each blend starts at our tasting table and ends in your favourite cup.',
+        textAlign: 'center',
+        headingScalePercent: 100,
+        textColor: '#33271e',
+        backgroundColor: '#eee9dd',
+      }
     case 'product-list':
       return {
         id,

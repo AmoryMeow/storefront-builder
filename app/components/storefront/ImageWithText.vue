@@ -33,7 +33,9 @@ watch(photo, (image) => {
       alt=""
       @error="imageFailed = true"
     />
-    <StorefrontTextContent :block="block" :blocks="blocks" />
+    <StorefrontTextContent :block="block">
+      <StorefrontBlockButton :block="block" :blocks="blocks" />
+    </StorefrontTextContent>
   </section>
 </template>
 

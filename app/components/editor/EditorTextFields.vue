@@ -1,22 +1,13 @@
 <script setup lang="ts">
-import {
-  eyebrowIconOptions,
-  type ImageTextContent,
-} from '#shared/types/storefront'
+import { eyebrowIconOptions, type TextContent } from '#shared/types/storefront'
 import { eyebrowIcons } from '~/data/eyebrowIcons'
 
 const eyebrow = defineModel<string>('eyebrow', { required: true })
-const eyebrowIcon = defineModel<ImageTextContent['eyebrowIcon']>(
-  'eyebrowIcon',
-  {
-    required: true,
-  },
-)
+const eyebrowIcon = defineModel<TextContent['eyebrowIcon']>('eyebrowIcon', {
+  required: true,
+})
 const heading = defineModel<string>('heading', { required: true })
 const description = defineModel<string>('description', { required: true })
-const imageUrl = defineModel<string | null>('imageUrl', { required: true })
-const showButton = defineModel<boolean>('showButton', { required: true })
-const buttonLabel = defineModel<string>('buttonLabel', { required: true })
 const iconLabelId = useId()
 </script>
 
@@ -61,21 +52,6 @@ const iconLabelId = useId()
       :rows="3"
       :max-length="400"
     />
-  </EditorFieldGroup>
-  <EditorFieldGroup title="Image">
-    <EditorImagePicker v-model="imageUrl" />
-  </EditorFieldGroup>
-  <EditorFieldGroup title="Button">
-    <UiCheckboxField v-model="showButton" label="Show button" />
-    <template v-if="showButton">
-      <UiTextField
-        v-model="buttonLabel"
-        label="Button label"
-        placeholder="Enter button text"
-        :max-length="90"
-      />
-      <slot name="buttonAction" />
-    </template>
   </EditorFieldGroup>
 </template>
 

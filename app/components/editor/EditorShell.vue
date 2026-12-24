@@ -277,18 +277,12 @@ onMounted(() => {
         @duplicate="duplicateSelectedBlock"
         @remove="removeSelectedBlock"
       >
-        <EditorImageTextFields
-          v-if="
-            selectedBlock.kind === 'hero' ||
-            selectedBlock.kind === 'image-with-text'
-          "
+        <EditorTextFields
+          v-if="'eyebrow' in selectedBlock"
           :eyebrow="selectedBlock.eyebrow"
           :eyebrow-icon="selectedBlock.eyebrowIcon"
           :heading="selectedBlock.title"
           :description="selectedBlock.description"
-          :image-url="selectedBlock.imageUrl"
-          :show-button="selectedBlock.showButton"
-          :button-label="selectedBlock.buttonLabel"
           @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
           @update:eyebrow-icon="
             updateField(selectedBlock, 'eyebrowIcon', $event)
@@ -297,22 +291,49 @@ onMounted(() => {
           @update:description="
             updateField(selectedBlock, 'description', $event)
           "
-          @update:image-url="updateField(selectedBlock, 'imageUrl', $event)"
-          @update:show-button="updateField(selectedBlock, 'showButton', $event)"
-          @update:button-label="
-            updateField(selectedBlock, 'buttonLabel', $event)
+        />
+        <template
+          v-if="
+            selectedBlock.kind === 'hero' ||
+            selectedBlock.kind === 'image-with-text'
           "
         >
-          <template #buttonAction>
-            <EditorButtonAction
-              :model-value="selectedBlock.buttonAction"
-              :target-blocks="buttonTargetBlocks"
+          <EditorFieldGroup title="Image">
+            <EditorImagePicker
+              :model-value="selectedBlock.imageUrl"
               @update:model-value="
-                updateField(selectedBlock, 'buttonAction', $event)
+                updateField(selectedBlock, 'imageUrl', $event)
               "
             />
-          </template>
-        </EditorImageTextFields>
+          </EditorFieldGroup>
+          <EditorFieldGroup title="Button">
+            <UiCheckboxField
+              :model-value="selectedBlock.showButton"
+              label="Show button"
+              @update:model-value="
+                updateField(selectedBlock, 'showButton', $event ?? false)
+              "
+            />
+            <template v-if="selectedBlock.showButton">
+              <UiTextField
+                :model-value="selectedBlock.buttonLabel"
+                label="Button label"
+                placeholder="Enter button text"
+                :max-length="90"
+                @update:model-value="
+                  updateField(selectedBlock, 'buttonLabel', $event)
+                "
+              />
+              <EditorButtonAction
+                :model-value="selectedBlock.buttonAction"
+                :target-blocks="buttonTargetBlocks"
+                @update:model-value="
+                  updateField(selectedBlock, 'buttonAction', $event)
+                "
+              />
+            </template>
+          </EditorFieldGroup>
+        </template>
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
           :heading="selectedBlock.title"
@@ -389,10 +410,7 @@ onMounted(() => {
         </EditorFieldGroup>
         <template #design>
           <EditorTextLayout
-            v-if="
-              selectedBlock.kind === 'hero' ||
-              selectedBlock.kind === 'image-with-text'
-            "
+            v-if="'textAlign' in selectedBlock"
             :text-align="selectedBlock.textAlign"
             :heading-scale-percent="selectedBlock.headingScalePercent"
             @update:text-align="updateField(selectedBlock, 'textAlign', $event)"

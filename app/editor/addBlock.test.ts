@@ -53,6 +53,26 @@ describe('addBlock', () => {
     })
   })
 
+  it('inserts a centered story with text fields only', () => {
+    const { blocks } = createDemoStorefront()
+    const id = addBlock(blocks, 'story', 'hero-1')
+    const story = blocks[1]
+
+    expect(story).toMatchObject({
+      id,
+      kind: 'story',
+      hidden: false,
+      eyebrow: 'Our story',
+      eyebrowIcon: 'none',
+      title: 'A slower morning',
+      description: expect.stringContaining('Morrow'),
+      textAlign: 'center',
+      headingScalePercent: 100,
+    })
+    expect(story).not.toHaveProperty('imageUrl')
+    expect(story).not.toHaveProperty('buttonAction')
+  })
+
   it('inserts an unfiltered grid after the selected block', () => {
     const { blocks } = createDemoStorefront()
     const id = addBlock(blocks, 'product-list', 'products-coffee')

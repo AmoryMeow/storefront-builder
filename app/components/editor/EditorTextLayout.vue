@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { TextAlignStart, TextAlignCenter, TextAlignEnd } from '@lucide/vue'
-import type { ImageTextContent } from '#shared/types/storefront'
+import type { TextContent } from '#shared/types/storefront'
 
-const textAlign = defineModel<ImageTextContent['textAlign']>('textAlign', {
+const textAlign = defineModel<TextContent['textAlign']>('textAlign', {
   required: true,
 })
 const headingScalePercent = defineModel<number>('headingScalePercent', {
