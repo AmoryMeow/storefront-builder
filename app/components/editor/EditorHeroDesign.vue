@@ -26,37 +26,40 @@ const labelId = useId()
 </script>
 
 <template>
-  <div class="field">
-    <span :id="labelId">Text alignment</span>
-    <UiSegmentedControl
-      v-slot="{ option }"
-      v-model="textAlign"
-      :options="alignments"
-      :aria-labelledby="labelId"
-    >
-      <component
-        :is="alignmentIcons[option]"
-        :size="18"
-        role="img"
-        :aria-label="`Align ${option}`"
+  <EditorFieldGroup title="Layout">
+    <div class="field">
+      <span :id="labelId">Text alignment</span>
+      <UiSegmentedControl
+        v-slot="{ option }"
+        v-model="textAlign"
+        :options="alignments"
+        :aria-labelledby="labelId"
       >
-        <title>Align {{ option }}</title>
-      </component>
-    </UiSegmentedControl>
-  </div>
-  <UiPercentSlider
-    v-model="headingScalePercent"
-    label="Heading size"
-    :min="65"
-    :max="140"
-  />
-  <UiPercentSlider
-    v-if="hasImage"
-    v-model="overlayOpacityPercent"
-    label="Image overlay"
-    :min="0"
-    :max="100"
-  />
+        <component
+          :is="alignmentIcons[option]"
+          :size="18"
+          role="img"
+          :aria-label="`Align ${option}`"
+        >
+          <title>Align {{ option }}</title>
+        </component>
+      </UiSegmentedControl>
+    </div>
+    <UiPercentSlider
+      v-model="headingScalePercent"
+      label="Heading size"
+      :min="65"
+      :max="140"
+    />
+  </EditorFieldGroup>
+  <EditorFieldGroup v-if="hasImage" title="Image overlay">
+    <UiPercentSlider
+      v-model="overlayOpacityPercent"
+      label="Opacity"
+      :min="0"
+      :max="100"
+    />
+  </EditorFieldGroup>
 </template>
 
 <style scoped>

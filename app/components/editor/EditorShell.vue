@@ -260,11 +260,9 @@ onMounted(() => {
       <EditorInspector
         v-else-if="selectedBlock"
         :key="selectedBlock.id"
-        :heading="selectedBlock.title"
         :text-color="selectedBlock.textColor"
         :background-color="selectedBlock.backgroundColor"
         :kind="selectedBlock.kind"
-        @update:heading="updateField(selectedBlock, 'title', $event)"
         @update:text-color="updateField(selectedBlock, 'textColor', $event)"
         @update:background-color="
           updateField(selectedBlock, 'backgroundColor', $event)
@@ -276,9 +274,11 @@ onMounted(() => {
         <EditorHeroFields
           v-if="selectedBlock.kind === 'hero'"
           :eyebrow="selectedBlock.eyebrow"
+          :heading="selectedBlock.title"
           :description="selectedBlock.description"
           :button-label="selectedBlock.buttonLabel"
           @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
+          @update:heading="updateField(selectedBlock, 'title', $event)"
           @update:description="
             updateField(selectedBlock, 'description', $event)
           "
@@ -288,19 +288,15 @@ onMounted(() => {
         />
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
+          :heading="selectedBlock.title"
           :sort-by="selectedBlock.sortBy"
           :product-limit="selectedBlock.productLimit"
-          :layout="selectedBlock.layout"
-          :products-per-row="selectedBlock.productsPerRow"
           :show-prices="selectedBlock.showPrices"
           :source-type="selectedBlock.source.type"
+          @update:heading="updateField(selectedBlock, 'title', $event)"
           @update:sort-by="updateField(selectedBlock, 'sortBy', $event)"
           @update:product-limit="
             updateField(selectedBlock, 'productLimit', $event)
-          "
-          @update:layout="updateField(selectedBlock, 'layout', $event)"
-          @update:products-per-row="
-            updateField(selectedBlock, 'productsPerRow', $event)
           "
           @update:show-prices="updateField(selectedBlock, 'showPrices', $event)"
           @update:source-type="changeProductSource"
@@ -352,8 +348,9 @@ onMounted(() => {
             "
           />
         </EditorProductListFields>
-        <template v-if="selectedBlock.kind === 'hero'" #design>
+        <template #design>
           <EditorHeroDesign
+            v-if="selectedBlock.kind === 'hero'"
             :text-align="selectedBlock.textAlign"
             :heading-scale-percent="selectedBlock.headingScalePercent"
             :overlay-opacity-percent="selectedBlock.overlayOpacityPercent"
@@ -364,6 +361,15 @@ onMounted(() => {
             "
             @update:overlay-opacity-percent="
               updateField(selectedBlock, 'overlayOpacityPercent', $event)
+            "
+          />
+          <EditorProductListDesign
+            v-else-if="selectedBlock.kind === 'product-list'"
+            :layout="selectedBlock.layout"
+            :products-per-row="selectedBlock.productsPerRow"
+            @update:layout="updateField(selectedBlock, 'layout', $event)"
+            @update:products-per-row="
+              updateField(selectedBlock, 'productsPerRow', $event)
             "
           />
         </template>

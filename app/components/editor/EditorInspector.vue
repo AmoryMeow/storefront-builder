@@ -12,7 +12,6 @@ const emit = defineEmits<{
   remove: []
 }>()
 
-const heading = defineModel<string>('heading', { required: true })
 const textColor = defineModel<string>('textColor', { required: true })
 const backgroundColor = defineModel<string>('backgroundColor', {
   required: true,
@@ -87,40 +86,27 @@ function moveTab(offset: number) {
     <div
       v-show="activeTab === 'Content'"
       :id="`${id}-panel-Content`"
-      class="fields"
       role="tabpanel"
       :aria-labelledby="`${id}-tab-Content`"
     >
-      <UiTextField
-        v-model="heading"
-        label="Heading"
-        placeholder="Enter a heading"
-        :max-length="90"
-      />
       <slot />
     </div>
     <div
       v-show="activeTab === 'Design'"
       :id="`${id}-panel-Design`"
-      class="fields"
       role="tabpanel"
       :aria-labelledby="`${id}-tab-Design`"
     >
       <slot name="design" />
-      <UiColorField v-model="textColor" label="Text color" />
-      <UiColorField v-model="backgroundColor" label="Background color" />
+      <EditorFieldGroup title="Colors">
+        <UiColorField v-model="textColor" label="Text color" />
+        <UiColorField v-model="backgroundColor" label="Background color" />
+      </EditorFieldGroup>
     </div>
   </div>
 </template>
 
 <style scoped>
-.inspector-content,
-.fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-
 .inspector-content {
   margin-top: 20px;
 }
@@ -158,6 +144,7 @@ h3 {
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  margin: 20px 0 8px;
   padding: 3px;
   gap: 2px;
   border-radius: 9px;
