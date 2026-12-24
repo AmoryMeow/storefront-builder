@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Eye, EyeOff } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
 import { blockTypes } from '~/data/blockTypes'
 
@@ -9,12 +10,17 @@ defineProps<{
 
 const emit = defineEmits<{
   select: [id: string]
+  toggleVisibility: [id: string]
 }>()
 </script>
 
 <template>
   <ol v-if="blocks.length">
-    <li v-for="block in blocks" :key="block.id">
+    <li
+      v-for="block in blocks"
+      :key="block.id"
+      :class="{ selected: selectedBlockId === block.id }"
+    >
       <button
         :id="`layer-${block.id}`"
         type="button"
@@ -32,6 +38,19 @@ const emit = defineEmits<{
           <span class="type">{{ blockTypes[block.kind].label }}</span>
         </span>
       </button>
+      <button
+        class="visibility"
+        type="button"
+        :aria-label="`${block.hidden ? 'Show' : 'Hide'} ${block.title || blockTypes[block.kind].label}`"
+        :title="block.hidden ? 'Show block' : 'Hide block'"
+        @click="emit('toggleVisibility', block.id)"
+      >
+        <component
+          :is="block.hidden ? EyeOff : Eye"
+          :size="17"
+          aria-hidden="true"
+        />
+      </button>
     </li>
   </ol>
   <p v-else class="empty">No blocks yet.</p>
@@ -46,7 +65,10 @@ ol {
 
 li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
   margin-bottom: 3px;
+  border-radius: 8px;
 }
 
 button {
@@ -66,10 +88,19 @@ button:enabled:hover {
   background: var(--color-hover);
 }
 
-button[aria-pressed='true'],
-button[aria-pressed='true']:hover {
+.selected,
+.selected button[aria-pressed]:hover {
   background: var(--color-primary-light);
   color: var(--color-primary-hover);
+}
+
+.visibility {
+  justify-content: center;
+  height: 36px;
+}
+
+.selected .visibility:hover {
+  background: var(--color-surface);
 }
 
 button:focus-visible {
@@ -86,7 +117,8 @@ svg {
   color: var(--color-text-muted);
 }
 
-button[aria-pressed='true'] svg {
+.selected svg,
+.visibility:hover svg {
   color: inherit;
 }
 

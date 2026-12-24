@@ -30,7 +30,15 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 
 <template>
   <main class="canvas">
+    <p
+      v-if="blocks.length && blocks.every((block) => block.hidden)"
+      class="empty"
+      role="status"
+    >
+      All blocks are hidden. Show a block in Layers to preview it.
+    </p>
     <StorefrontRenderer
+      v-else
       v-slot="{ block }"
       class="sheet"
       :style="{ maxWidth: previewMaxWidth }"
@@ -68,6 +76,13 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
   background-color: var(--color-canvas);
   background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
   background-size: 16px 16px;
+}
+
+.empty {
+  margin: auto;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 22px;
 }
 
 .sheet {

@@ -5,6 +5,7 @@ import type {
   ProductListBlock,
   StorefrontBlock,
 } from '#shared/types/storefront'
+import { resolveSelectedBlockId } from '~/editor/resolveSelectedBlockId'
 import type { Device } from '~/types/device'
 
 const panels = [
@@ -35,10 +36,10 @@ watch(
   () => storefront.value?.blocks,
   (source) => {
     blocks.value = structuredClone(source ?? [])
-    const visible = blocks.value.filter((block) => !block.hidden)
-    if (!visible.some((block) => block.id === selectedBlockId.value)) {
-      selectedBlockId.value = visible[0]?.id ?? null
-    }
+    selectedBlockId.value = resolveSelectedBlockId(
+      blocks.value,
+      selectedBlockId.value,
+    )
   },
   { immediate: true },
 )
@@ -78,6 +79,17 @@ function changeProductSource(type: ProductSource['type']) {
       block.source = { type, productIds: savedSelections.get(block) ?? [] }
       break
   }
+}
+
+function toggleVisibility(id: string) {
+  const block = blocks.value.find((block) => block.id === id)
+  if (!block) return
+
+  block.hidden = !block.hidden
+  selectedBlockId.value = resolveSelectedBlockId(
+    blocks.value,
+    selectedBlockId.value,
+  )
 }
 
 async function selectLayer(id: string) {
@@ -157,6 +169,7 @@ onMounted(() => {
           :blocks="blocks"
           :selected-block-id="selectedBlockId"
           @select="selectLayer"
+          @toggle-visibility="toggleVisibility"
         />
       </template>
       <EditorInspector
