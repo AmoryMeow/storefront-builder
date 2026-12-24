@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { Layers, Plus, Settings2, X } from '@lucide/vue'
-import type { ProductSource } from '#shared/types/product'
-import type {
-  ProductListBlock,
-  StorefrontBlock,
-} from '#shared/types/storefront'
+import type { StorefrontBlock } from '#shared/types/storefront'
 import { addBlock } from '~/editor/addBlock'
 import { duplicateBlock } from '~/editor/duplicateBlock'
 import { moveBlock } from '~/editor/moveBlock'
@@ -23,7 +19,6 @@ const panels = [
 ] as const
 
 type PanelId = (typeof panels)[number]['id']
-type FilteredSource = Extract<ProductSource, { type: 'filtered' }>
 
 const device = ref<Device>('Desktop')
 const activePanel = ref<PanelId | null>(null)
@@ -33,19 +28,16 @@ const {
   status: categoryStatus,
   refresh: loadCategories,
 } = useFetch('/api/categories', { immediate: false })
-const blocks = ref<StorefrontBlock[]>([])
+const editor = useEditorState()
+const { blocks, selectedBlockId, selectedBlock, changeProductSource } = editor
+const history = useEditorHistory(editor)
 const lastRemoval = shallowRef<RemovedBlock | null>(null)
 const undoButton = useTemplateRef('undoButton')
-const savedFilters = new WeakMap<ProductListBlock, FilteredSource>()
-const savedSelections = new WeakMap<ProductListBlock, string[]>()
-const selectedBlockId = ref<string | null>(null)
-const selectedBlock = computed(() =>
-  blocks.value.find((block) => block.id === selectedBlockId.value),
-)
 
 watch(
   () => storefront.value?.blocks,
   (source) => {
+    history.reset()
     lastRemoval.value = null
     blocks.value = structuredClone(source ?? [])
     selectedBlockId.value = resolveSelectedBlockId(
@@ -69,29 +61,6 @@ watch(
   },
   { immediate: true },
 )
-
-function changeProductSource(type: ProductSource['type']) {
-  const block = selectedBlock.value
-  if (block?.kind !== 'product-list' || block.source.type === type) return
-
-  if (block.source.type === 'filtered') {
-    savedFilters.set(block, block.source)
-  } else if (block.source.type === 'manual') {
-    savedSelections.set(block, [...block.source.productIds])
-  }
-
-  switch (type) {
-    case 'all':
-      block.source = { type }
-      break
-    case 'filtered':
-      block.source = savedFilters.get(block) ?? { type }
-      break
-    case 'manual':
-      block.source = { type, productIds: savedSelections.get(block) ?? [] }
-      break
-  }
-}
 
 function toggleVisibility(id: string) {
   const block = blocks.value.find((block) => block.id === id)
