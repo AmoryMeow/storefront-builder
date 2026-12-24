@@ -45,6 +45,10 @@ export interface ImageWithTextBlock extends ImageTextContent {
   imagePosition: (typeof imagePositions)[number]
 }
 
+export interface AnnouncementBlock extends BaseBlock {
+  kind: 'announcement'
+}
+
 export interface ProductCardSettings {
   showImage: boolean
   showName: boolean
@@ -65,7 +69,8 @@ export interface ProductListBlock extends BaseBlock {
   card: ProductCardSettings
 }
 
-export type StorefrontBlock = HeroBlock | ImageWithTextBlock | ProductListBlock
+export type StorefrontBlock =
+  HeroBlock | ImageWithTextBlock | ProductListBlock | AnnouncementBlock
 
 export interface Storefront {
   storeId: string

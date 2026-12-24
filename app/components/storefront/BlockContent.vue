@@ -22,4 +22,8 @@ defineProps<{
     v-else-if="block.kind === 'product-list'"
     :block="block"
   />
+  <StorefrontAnnouncement
+    v-else-if="block.kind === 'announcement'"
+    :block="block"
+  />
 </template>

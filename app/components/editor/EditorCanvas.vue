@@ -51,7 +51,10 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
       <div
         :id="`canvas-block-${block.id}`"
         class="block"
-        :class="{ selected: selectedBlockId === block.id }"
+        :class="{
+          selected: selectedBlockId === block.id,
+          compact: block.kind === 'announcement',
+        }"
         @click="selectBlock($event, block.id)"
       >
         <button
@@ -104,6 +107,10 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
   cursor: pointer;
 }
 
+.block.compact {
+  scroll-margin-top: 28px;
+}
+
 .block:not(.selected):is(:hover, :has(.label:focus-visible)) {
   z-index: 1;
   outline: 1px solid var(--color-primary);
@@ -139,6 +146,23 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 .label:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
+}
+
+.compact .label {
+  top: auto;
+  bottom: 100%;
+  border-radius: 6px 6px 0 0;
+}
+
+.compact:not(.selected, :hover, :focus-within) .label {
+  pointer-events: none;
+}
+
+.compact + .compact .label {
+  inset: 0;
+  border-radius: 0;
+  color: transparent;
+  background: transparent;
 }
 
 @container (max-width: 550px) {

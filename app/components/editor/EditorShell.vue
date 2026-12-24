@@ -375,6 +375,18 @@ onMounted(() => {
             "
           />
         </EditorProductListFields>
+        <EditorFieldGroup
+          v-else-if="selectedBlock.kind === 'announcement'"
+          title="Text"
+        >
+          <UiTextField
+            :model-value="selectedBlock.title"
+            label="Message"
+            placeholder="Enter an announcement"
+            :max-length="90"
+            @update:model-value="updateField(selectedBlock, 'title', $event)"
+          />
+        </EditorFieldGroup>
         <template #design>
           <EditorTextLayout
             v-if="

@@ -39,6 +39,20 @@ describe('addBlock', () => {
     expect(added).not.toHaveProperty('overlayOpacityPercent')
   })
 
+  it('inserts a visible shipping announcement after the selected block', () => {
+    const { blocks } = createDemoStorefront()
+    const id = addBlock(blocks, 'announcement', 'hero-1')
+
+    expect(blocks[1]).toEqual({
+      id,
+      kind: 'announcement',
+      hidden: false,
+      title: 'Free shipping on orders over €50',
+      textColor: '#fff9ed',
+      backgroundColor: '#8d3d25',
+    })
+  })
+
   it('inserts an unfiltered grid after the selected block', () => {
     const { blocks } = createDemoStorefront()
     const id = addBlock(blocks, 'product-list', 'products-coffee')

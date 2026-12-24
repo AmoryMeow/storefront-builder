@@ -44,6 +44,15 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         textColor: '#281c15',
         backgroundColor: '#fffdf8',
       }
+    case 'announcement':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'Free shipping on orders over €50',
+        textColor: '#fff9ed',
+        backgroundColor: '#8d3d25',
+      }
     case 'product-list':
       return {
         id,

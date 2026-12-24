@@ -32,6 +32,27 @@ describe('inspector history', () => {
     expect(editor.selectedBlock.value?.title).toBe('Spring blend')
   })
 
+  it('undoes an announcement color separately from typing its message', () => {
+    const { editor, history, updateField } = setup()
+    useBlockActions(editor, history).insert('announcement')
+    const announcement = editor.selectedBlock.value
+    assert(announcement?.kind === 'announcement')
+    const original = editor.createSnapshot()
+
+    updateField(announcement, 'title', 'Free')
+    updateField(announcement, 'title', 'Free delivery')
+    history.endGroup()
+    const edited = editor.createSnapshot()
+    updateField(announcement, 'backgroundColor', '#172554')
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(edited)
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(original)
+    history.redo()
+    expect(editor.createSnapshot()).toEqual(edited)
+  })
+
   it('keeps eyebrow text and icon changes independent in history', () => {
     const { editor, history, hero, updateField } = setup()
     updateField(hero, 'eyebrowIcon', 'coffee')
