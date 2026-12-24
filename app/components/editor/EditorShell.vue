@@ -5,6 +5,12 @@ import type {
   ProductListBlock,
   StorefrontBlock,
 } from '#shared/types/storefront'
+import { duplicateBlock } from '~/editor/duplicateBlock'
+import {
+  removeBlock,
+  restoreBlock,
+  type RemovedBlock,
+} from '~/editor/removeBlock'
 import { resolveSelectedBlockId } from '~/editor/resolveSelectedBlockId'
 import type { Device } from '~/types/device'
 
@@ -25,6 +31,8 @@ const {
   refresh: loadCategories,
 } = useFetch('/api/categories', { immediate: false })
 const blocks = ref<StorefrontBlock[]>([])
+const lastRemoval = shallowRef<RemovedBlock | null>(null)
+const undoButton = useTemplateRef('undoButton')
 const savedFilters = new WeakMap<ProductListBlock, FilteredSource>()
 const savedSelections = new WeakMap<ProductListBlock, string[]>()
 const selectedBlockId = ref<string | null>(null)
@@ -35,6 +43,7 @@ const selectedBlock = computed(() =>
 watch(
   () => storefront.value?.blocks,
   (source) => {
+    lastRemoval.value = null
     blocks.value = structuredClone(source ?? [])
     selectedBlockId.value = resolveSelectedBlockId(
       blocks.value,
@@ -65,7 +74,7 @@ function changeProductSource(type: ProductSource['type']) {
   if (block.source.type === 'filtered') {
     savedFilters.set(block, block.source)
   } else if (block.source.type === 'manual') {
-    savedSelections.set(block, block.source.productIds)
+    savedSelections.set(block, [...block.source.productIds])
   }
 
   switch (type) {
@@ -90,6 +99,52 @@ function toggleVisibility(id: string) {
     blocks.value,
     selectedBlockId.value,
   )
+}
+
+function duplicateSelectedBlock() {
+  if (!selectedBlock.value) return
+  const copyId = duplicateBlock(blocks.value, selectedBlock.value.id)
+  if (copyId) selectAndFocusLayer(copyId)
+}
+
+async function removeSelectedBlock() {
+  if (!selectedBlock.value) return
+  const removal = removeBlock(blocks.value, selectedBlock.value.id)
+  if (!removal) return
+
+  lastRemoval.value = removal
+  if (removal.selectedId) return selectAndFocusLayer(removal.selectedId)
+
+  selectedBlockId.value = null
+  closePanel()
+  await nextTick()
+  undoButton.value?.focus()
+}
+
+function undoRemoval() {
+  const removal = lastRemoval.value
+  if (!removal) return
+
+  restoreBlock(blocks.value, removal)
+  lastRemoval.value = null
+  selectAndFocusLayer(removal.block.id)
+}
+
+function dismissRemoval() {
+  lastRemoval.value = null
+  focusSelection()
+}
+
+function focusSelection() {
+  const id = selectedBlockId.value
+  const target = document.getElementById(id ? `layer-${id}` : 'layers-title')
+  if (target?.getClientRects().length) target.focus()
+  else document.getElementById('layers-toggle')?.focus()
+}
+
+async function selectAndFocusLayer(id: string) {
+  await selectLayer(id)
+  focusSelection()
 }
 
 async function selectLayer(id: string) {
@@ -143,7 +198,7 @@ onMounted(() => {
       :aria-labelledby="`${panel.id}-title`"
     >
       <header>
-        <h2 :id="`${panel.id}-title`">{{ panel.title }}</h2>
+        <h2 :id="`${panel.id}-title`" tabindex="-1">{{ panel.title }}</h2>
         <button
           v-if="activePanel === panel.id"
           :id="`${panel.id}-close`"
@@ -179,6 +234,8 @@ onMounted(() => {
         v-model:text-color="selectedBlock.textColor"
         v-model:background-color="selectedBlock.backgroundColor"
         :kind="selectedBlock.kind"
+        @duplicate="duplicateSelectedBlock"
+        @remove="removeSelectedBlock"
       >
         <EditorHeroFields
           v-if="selectedBlock.kind === 'hero'"
@@ -249,12 +306,21 @@ onMounted(() => {
 
     <EditorCanvas
       class="workspace"
+      :ready="status === 'success'"
       :device="device"
       :blocks="blocks"
       :selected-block-id="selectedBlockId"
       :inert="activePanel !== null"
       @select="selectCanvasBlock"
     />
+
+    <div v-if="lastRemoval" class="notice" :inert="activePanel !== null">
+      <span role="status">Block removed</span>
+      <button ref="undoButton" type="button" @click="undoRemoval">Undo</button>
+      <button type="button" aria-label="Dismiss" @click="dismissRemoval">
+        <X :size="16" aria-hidden="true" />
+      </button>
+    </div>
 
     <div
       v-if="activePanel"
@@ -299,6 +365,41 @@ onMounted(() => {
 
 .workspace {
   grid-area: canvas;
+}
+
+.notice {
+  grid-area: canvas;
+  z-index: 1;
+  place-self: end center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 4px 6px 4px 16px;
+  border-radius: 10px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 13px;
+}
+
+.notice button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notice button:hover {
+  background: #ffffff24;
+}
+
+.notice button:focus-visible {
+  outline: 2px solid currentColor;
 }
 
 aside {

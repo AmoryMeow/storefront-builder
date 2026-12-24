@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { Copy, Trash2 } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
 import { blockTypes } from '~/data/blockTypes'
 
 defineProps<{
   kind: StorefrontBlock['kind']
+}>()
+
+const emit = defineEmits<{
+  duplicate: []
+  remove: []
 }>()
 
 const heading = defineModel<string>('heading', { required: true })
@@ -32,10 +38,29 @@ function moveTab(offset: number) {
 
 <template>
   <div class="inspector-content">
-    <h3>
-      <component :is="blockTypes[kind].icon" :size="18" aria-hidden="true" />
-      {{ blockTypes[kind].label }}
-    </h3>
+    <header>
+      <h3>
+        <component :is="blockTypes[kind].icon" :size="18" aria-hidden="true" />
+        {{ blockTypes[kind].label }}
+      </h3>
+      <button
+        type="button"
+        aria-label="Duplicate block"
+        title="Duplicate block"
+        @click="emit('duplicate')"
+      >
+        <Copy :size="17" aria-hidden="true" />
+      </button>
+      <button
+        class="remove"
+        type="button"
+        aria-label="Remove block"
+        title="Remove block"
+        @click="emit('remove')"
+      >
+        <Trash2 :size="17" aria-hidden="true" />
+      </button>
+    </header>
     <div
       class="tabs"
       role="tablist"
@@ -100,14 +125,34 @@ function moveTab(offset: number) {
   margin-top: 20px;
 }
 
+header,
 h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-bottom: 16px;
+}
+
+header {
+  gap: 2px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--color-border);
+}
+
+header button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+}
+
+h3 {
+  margin-right: auto;
   font-size: 14px;
   font-weight: 600;
+}
+
+.remove {
+  color: var(--color-danger);
 }
 
 .tabs {

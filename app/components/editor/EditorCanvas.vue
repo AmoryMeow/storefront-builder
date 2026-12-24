@@ -4,6 +4,7 @@ import { blockTypes } from '~/data/blockTypes'
 import type { Device } from '~/types/device'
 
 const props = defineProps<{
+  ready: boolean
   device: Device
   blocks: StorefrontBlock[]
   selectedBlockId: string | null
@@ -30,8 +31,11 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 
 <template>
   <main class="canvas">
+    <p v-if="ready && !blocks.length" class="empty" role="status">
+      Your storefront is empty.
+    </p>
     <p
-      v-if="blocks.length && blocks.every((block) => block.hidden)"
+      v-else-if="blocks.length && blocks.every((block) => block.hidden)"
       class="empty"
       role="status"
     >

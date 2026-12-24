@@ -10,7 +10,7 @@ const modes = ['include', 'exclude'] as const
 const mode = computed<CategoryFilter['mode']>({
   get: () => filter.value?.mode ?? 'include',
   set: (mode) => {
-    filter.value = { mode, ids: filter.value?.ids ?? [] }
+    filter.value = { mode, ids: [...(filter.value?.ids ?? [])] }
   },
 })
 const selectedIds = computed<string[]>({
