@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const [store, catalog] = await Promise.all([
   useFetch('/api/store'),
-  useFetch('/api/products'),
+  useProductCatalog(),
 ])
 
 const selectedProducts = computed(() =>

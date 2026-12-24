@@ -18,8 +18,12 @@ const productsPerRow = defineModel<ProductListBlock['productsPerRow']>(
 )
 const showPrices = defineModel<boolean>('showPrices', { required: true })
 
-const sourceOptions = ['all', 'filtered'] as const
-const sourceLabels = { all: 'All products', filtered: 'Filtered' }
+const sourceOptions = ['all', 'filtered', 'manual'] as const
+const sourceLabels = {
+  all: 'All products',
+  filtered: 'Filtered',
+  manual: 'Manual',
+}
 const sortLabels = {
   default: 'Default',
   'price-asc': 'Price, low to high',
@@ -43,11 +47,12 @@ function updateProductLimit(event: Event) {
 </script>
 
 <template>
-  <div v-if="sourceType !== 'manual'" class="field">
+  <div class="field">
     <span :id="sourceLabelId">Product source</span>
     <UiSegmentedControl
       v-slot="{ option }"
       v-model="sourceType"
+      class="source-options"
       :options="sourceOptions"
       :aria-labelledby="sourceLabelId"
     >
@@ -104,6 +109,11 @@ function updateProductLimit(event: Event) {
   gap: 8px;
   font-size: 13px;
   font-weight: 550;
+}
+
+.source-options {
+  --segment-padding: 6px;
+  grid-auto-columns: auto;
 }
 
 .layout-options {

@@ -25,6 +25,7 @@ const {
 } = useFetch('/api/categories', { immediate: false })
 const blocks = ref<StorefrontBlock[]>([])
 const savedFilters = new WeakMap<ProductListBlock, FilteredSource>()
+const savedSelections = new WeakMap<ProductListBlock, string[]>()
 const selectedBlockId = ref<string | null>(null)
 const selectedBlock = computed(() =>
   blocks.value.find((block) => block.id === selectedBlockId.value),
@@ -58,13 +59,24 @@ watch(
 
 function changeProductSource(type: ProductSource['type']) {
   const block = selectedBlock.value
-  if (block?.kind !== 'product-list') return
+  if (block?.kind !== 'product-list' || block.source.type === type) return
 
-  if (type === 'all' && block.source.type === 'filtered') {
+  if (block.source.type === 'filtered') {
     savedFilters.set(block, block.source)
-    block.source = { type: 'all' }
-  } else if (type === 'filtered' && block.source.type === 'all') {
-    block.source = savedFilters.get(block) ?? { type: 'filtered' }
+  } else if (block.source.type === 'manual') {
+    savedSelections.set(block, block.source.productIds)
+  }
+
+  switch (type) {
+    case 'all':
+      block.source = { type }
+      break
+    case 'filtered':
+      block.source = savedFilters.get(block) ?? { type }
+      break
+    case 'manual':
+      block.source = { type, productIds: savedSelections.get(block) ?? [] }
+      break
   }
 }
 
@@ -200,6 +212,11 @@ onMounted(() => {
               />
             </div>
           </template>
+          <EditorProductPicker
+            v-else-if="selectedBlock.source.type === 'manual'"
+            v-model="selectedBlock.source.productIds"
+            :sort-by="selectedBlock.sortBy"
+          />
         </EditorProductListFields>
         <template v-if="selectedBlock.kind === 'hero'" #design>
           <EditorHeroDesign
