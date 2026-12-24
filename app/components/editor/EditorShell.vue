@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { Layers, Settings2, X } from '@lucide/vue'
-import type { StorefrontBlock } from '#shared/types/storefront'
+import type { ProductSource } from '#shared/types/product'
+import type {
+  ProductListBlock,
+  StorefrontBlock,
+} from '#shared/types/storefront'
 import type { Device } from '~/types/device'
 
 const panels = [
@@ -9,11 +13,18 @@ const panels = [
 ] as const
 
 type PanelId = (typeof panels)[number]['id']
+type FilteredSource = Extract<ProductSource, { type: 'filtered' }>
 
 const device = ref<Device>('Desktop')
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
+const {
+  data: categories,
+  status: categoryStatus,
+  refresh: loadCategories,
+} = useFetch('/api/categories', { immediate: false })
 const blocks = ref<StorefrontBlock[]>([])
+const savedFilters = new WeakMap<ProductListBlock, FilteredSource>()
 const selectedBlockId = ref<string | null>(null)
 const selectedBlock = computed(() =>
   blocks.value.find((block) => block.id === selectedBlockId.value),
@@ -30,6 +41,32 @@ watch(
   },
   { immediate: true },
 )
+
+const showFilters = computed(
+  () =>
+    selectedBlock.value?.kind === 'product-list' &&
+    selectedBlock.value.source.type === 'filtered',
+)
+
+watch(
+  showFilters,
+  (visible) => {
+    if (visible && categoryStatus.value === 'idle') loadCategories()
+  },
+  { immediate: true },
+)
+
+function changeProductSource(type: ProductSource['type']) {
+  const block = selectedBlock.value
+  if (block?.kind !== 'product-list') return
+
+  if (type === 'all' && block.source.type === 'filtered') {
+    savedFilters.set(block, block.source)
+    block.source = { type: 'all' }
+  } else if (type === 'filtered' && block.source.type === 'all') {
+    block.source = savedFilters.get(block) ?? { type: 'filtered' }
+  }
+}
 
 async function selectLayer(id: string) {
   selectedBlockId.value = id
@@ -126,9 +163,32 @@ onMounted(() => {
         />
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
+          v-model:layout="selectedBlock.layout"
           v-model:products-per-row="selectedBlock.productsPerRow"
           v-model:show-prices="selectedBlock.showPrices"
-        />
+          :source-type="selectedBlock.source.type"
+          @update:source-type="changeProductSource"
+        >
+          <template v-if="selectedBlock.source.type === 'filtered'">
+            <p v-if="categoryStatus === 'pending'" role="status">
+              Loading categories…
+            </p>
+            <div v-else-if="categoryStatus === 'error'" role="alert">
+              Could not load categories.
+              <button class="retry" type="button" @click="loadCategories()">
+                Try again
+              </button>
+            </div>
+            <EditorCategoryFilter
+              v-else-if="categories?.length"
+              v-model="selectedBlock.source.categories"
+              :categories="categories"
+            />
+            <p v-else-if="categoryStatus === 'success'">
+              No categories available.
+            </p>
+          </template>
+        </EditorProductListFields>
         <template v-if="selectedBlock.kind === 'hero'" #design>
           <EditorHeroDesign
             v-model:text-align="selectedBlock.textAlign"

@@ -36,6 +36,18 @@ describe('catalog filters', () => {
     expect(items).toHaveLength(8)
   })
 
+  it.each(['include', 'exclude'] as const)(
+    'keeps other filters active when the %s selection is empty',
+    (mode) => {
+      const items = selectProducts(products, {
+        type: 'filtered',
+        categories: { mode, ids: [] },
+        inStockOnly: true,
+      })
+      expect(items).toEqual(products.filter((product) => product.stock > 0))
+    },
+  )
+
   it('combines category, stock and discount filters', () => {
     const items = queryProducts({
       category: 'coffee',

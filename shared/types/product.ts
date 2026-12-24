@@ -15,15 +15,17 @@ export interface Product {
   stock: number
 }
 
+export interface CategoryFilter {
+  mode: 'include' | 'exclude'
+  ids: string[]
+}
+
 export type ProductSource =
   | { type: 'all' }
   | { type: 'manual'; productIds: string[] }
   | {
       type: 'filtered'
-      categories?: {
-        mode: 'include' | 'exclude'
-        ids: string[]
-      }
+      categories?: CategoryFilter
       inStockOnly?: boolean
       onSaleOnly?: boolean
     }

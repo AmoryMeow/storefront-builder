@@ -16,7 +16,7 @@ export function selectProducts(
   return products.filter((product) => {
     if (inStockOnly && product.stock === 0) return false
     if (onSaleOnly && product.discountPrice === null) return false
-    if (!categories) return true
+    if (!categories?.ids.length) return true
 
     const matches = categories.ids.includes(product.categoryId)
     return categories.mode === 'include' ? matches : !matches
