@@ -7,6 +7,7 @@ import type {
 } from '#shared/types/storefront'
 import { addBlock } from '~/editor/addBlock'
 import { duplicateBlock } from '~/editor/duplicateBlock'
+import { moveBlock } from '~/editor/moveBlock'
 import {
   removeBlock,
   restoreBlock,
@@ -109,6 +110,11 @@ function insertBlock(kind: StorefrontBlock['kind']) {
   selectAndFocusLayer(id)
 }
 
+function reorderBlock(id: string, targetIndex: number) {
+  moveBlock(blocks.value, id, targetIndex)
+  if (id === selectedBlockId.value) scrollToBlock(id)
+}
+
 function duplicateSelectedBlock() {
   if (!selectedBlock.value) return
   const copyId = duplicateBlock(blocks.value, selectedBlock.value.id)
@@ -155,9 +161,13 @@ async function selectAndFocusLayer(id: string) {
   focusSelection()
 }
 
-async function selectLayer(id: string) {
+function selectLayer(id: string) {
   selectedBlockId.value = id
   closePanel()
+  return scrollToBlock(id)
+}
+
+async function scrollToBlock(id: string) {
   await nextTick()
   document
     .getElementById(`canvas-block-${id}`)
@@ -232,6 +242,7 @@ onMounted(() => {
           :blocks="blocks"
           :selected-block-id="selectedBlockId"
           @add="insertBlock"
+          @move="reorderBlock"
           @select="selectLayer"
           @toggle-visibility="toggleVisibility"
         />
