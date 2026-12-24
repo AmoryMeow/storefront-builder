@@ -17,7 +17,6 @@ export const eyebrowIconOptions = [
 ] as const
 
 export type ButtonAction =
-  | { type: 'none' }
   | { type: 'view-catalog' }
   | { type: 'add-to-cart'; productId: string | null }
   | { type: 'scroll-to-block'; blockId: string | null }
@@ -27,6 +26,7 @@ export interface HeroBlock extends BaseBlock {
   eyebrow: string
   eyebrowIcon: (typeof eyebrowIconOptions)[number]
   description: string
+  showButton: boolean
   buttonLabel: string
   buttonAction: ButtonAction
   imageUrl: string | null

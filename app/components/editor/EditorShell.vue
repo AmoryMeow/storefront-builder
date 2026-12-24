@@ -284,6 +284,7 @@ onMounted(() => {
           :heading="selectedBlock.title"
           :description="selectedBlock.description"
           :image-url="selectedBlock.imageUrl"
+          :show-button="selectedBlock.showButton"
           :button-label="selectedBlock.buttonLabel"
           @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
           @update:eyebrow-icon="
@@ -294,6 +295,7 @@ onMounted(() => {
             updateField(selectedBlock, 'description', $event)
           "
           @update:image-url="updateField(selectedBlock, 'imageUrl', $event)"
+          @update:show-button="updateField(selectedBlock, 'showButton', $event)"
           @update:button-label="
             updateField(selectedBlock, 'buttonLabel', $event)
           "

@@ -17,6 +17,7 @@ export function createDemoStorefront(): SavedStorefront {
         eyebrowIcon: 'sun',
         description:
           'Dark chocolate, candied orange and a hint of warming spice.',
+        showButton: true,
         buttonLabel: 'Shop the blend',
         buttonAction: { type: 'add-to-cart', productId: 'winter-blend' },
         imageUrl: '/images/hero.webp',

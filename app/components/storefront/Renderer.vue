@@ -14,7 +14,7 @@ const visibleBlocks = computed(() =>
   <div class="storefront">
     <template v-for="block in visibleBlocks" :key="block.id">
       <slot :block="block">
-        <StorefrontBlockContent :block="block" />
+        <StorefrontBlockContent :block="block" :blocks="blocks" />
       </slot>
     </template>
   </div>

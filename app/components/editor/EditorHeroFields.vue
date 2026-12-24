@@ -9,6 +9,7 @@ const eyebrowIcon = defineModel<HeroBlock['eyebrowIcon']>('eyebrowIcon', {
 const heading = defineModel<string>('heading', { required: true })
 const description = defineModel<string>('description', { required: true })
 const imageUrl = defineModel<string | null>('imageUrl', { required: true })
+const showButton = defineModel<boolean>('showButton', { required: true })
 const buttonLabel = defineModel<string>('buttonLabel', { required: true })
 const iconLabelId = useId()
 </script>
@@ -59,13 +60,16 @@ const iconLabelId = useId()
     <EditorImagePicker v-model="imageUrl" />
   </EditorFieldGroup>
   <EditorFieldGroup title="Button">
-    <UiTextField
-      v-model="buttonLabel"
-      label="Button label"
-      placeholder="Enter button text"
-      :max-length="90"
-    />
-    <slot name="buttonAction" />
+    <UiCheckboxField v-model="showButton" label="Show button" />
+    <template v-if="showButton">
+      <UiTextField
+        v-model="buttonLabel"
+        label="Button label"
+        placeholder="Enter button text"
+        :max-length="90"
+      />
+      <slot name="buttonAction" />
+    </template>
   </EditorFieldGroup>
 </template>
 

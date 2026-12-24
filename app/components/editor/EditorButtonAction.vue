@@ -7,14 +7,8 @@ const props = defineProps<{
 }>()
 
 const action = defineModel<ButtonAction>({ required: true })
-const actionTypes = [
-  'none',
-  'add-to-cart',
-  'scroll-to-block',
-  'view-catalog',
-] as const
+const actionTypes = ['view-catalog', 'add-to-cart', 'scroll-to-block'] as const
 const labels = {
-  none: 'None',
   'add-to-cart': 'Add to cart',
   'scroll-to-block': 'Scroll to block',
   'view-catalog': 'View catalog',
@@ -26,16 +20,11 @@ const {
   status,
   refresh,
 } = await useProductCatalog({
-  immediate: needsProduct.value,
-})
-
-watch(needsProduct, (needed) => {
-  if (needed && status.value === 'idle') refresh()
+  immediate: needsProduct,
 })
 
 function setAction(type: ButtonAction['type'], id: string | null = null) {
   switch (type) {
-    case 'none':
     case 'view-catalog':
       action.value = { type }
       break
@@ -95,7 +84,7 @@ const missingTarget = computed(
       {{ labels[option] }}
     </UiSegmentedControl>
   </div>
-  <template v-if="needsProduct || action.type === 'scroll-to-block'">
+  <template v-if="action.type !== 'view-catalog'">
     <p v-if="needsProduct && status === 'error'" role="alert">
       Could not load products.
       <button type="button" @click="refresh()">Try again</button>
@@ -140,9 +129,10 @@ const missingTarget = computed(
 }
 
 .actions {
-  --segment-padding: 4px;
-  grid-auto-flow: row;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --segment-padding: 3px;
+  grid-auto-columns: auto;
+  text-align: center;
+  text-wrap: balance;
 }
 
 select {

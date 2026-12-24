@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import type { HeroBlock } from '#shared/types/storefront'
+import type { HeroBlock, StorefrontBlock } from '#shared/types/storefront'
+import { canShowHeroButton } from '#shared/utils/canShowHeroButton'
 import { eyebrowIcons } from '~/data/eyebrowIcons'
 
-defineProps<{
+const props = defineProps<{
   block: HeroBlock
+  blocks: readonly StorefrontBlock[]
 }>()
+
+const needsProduct = computed(
+  () =>
+    props.block.showButton && props.block.buttonAction.type === 'add-to-cart',
+)
+const { data: products } = await useProductCatalog({ immediate: needsProduct })
+const buttonVisible = computed(() =>
+  canShowHeroButton(props.block, props.blocks, products.value ?? []),
+)
 
 const photo = useTemplateRef('photo')
 const imageLayout = ref<'wide' | 'square' | 'missing'>('wide')
@@ -63,7 +74,7 @@ watch(photo, updateImageLayout)
         {{ block.description }}
       </p>
       <span
-        v-if="block.buttonLabel"
+        v-if="buttonVisible"
         class="action"
         :style="{
           backgroundColor: block.textColor,

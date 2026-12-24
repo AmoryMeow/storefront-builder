@@ -63,7 +63,7 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
         >
           {{ blockTypes[block.kind].label }}
         </button>
-        <StorefrontBlockContent :block="block" />
+        <StorefrontBlockContent :block="block" :blocks="blocks" />
       </div>
     </StorefrontRenderer>
   </main>

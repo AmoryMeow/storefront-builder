@@ -15,7 +15,9 @@ describe('addBlock', () => {
       hidden: false,
       eyebrowIcon: 'none',
       imageUrl: null,
-      buttonAction: { type: 'none' },
+      showButton: false,
+      buttonLabel: 'View catalog',
+      buttonAction: { type: 'view-catalog' },
     })
   })
 
