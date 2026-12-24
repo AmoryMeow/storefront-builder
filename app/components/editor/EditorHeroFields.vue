@@ -8,6 +8,7 @@ const eyebrowIcon = defineModel<HeroBlock['eyebrowIcon']>('eyebrowIcon', {
 })
 const heading = defineModel<string>('heading', { required: true })
 const description = defineModel<string>('description', { required: true })
+const imageUrl = defineModel<string | null>('imageUrl', { required: true })
 const buttonLabel = defineModel<string>('buttonLabel', { required: true })
 const iconLabelId = useId()
 </script>
@@ -53,6 +54,9 @@ const iconLabelId = useId()
       :rows="3"
       :max-length="400"
     />
+  </EditorFieldGroup>
+  <EditorFieldGroup title="Image">
+    <EditorImagePicker v-model="imageUrl" />
   </EditorFieldGroup>
   <EditorFieldGroup title="Button">
     <UiTextField

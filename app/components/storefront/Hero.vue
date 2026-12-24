@@ -5,12 +5,28 @@ import { eyebrowIcons } from '~/data/eyebrowIcons'
 defineProps<{
   block: HeroBlock
 }>()
+
+const photo = useTemplateRef('photo')
+const imageLayout = ref<'wide' | 'square' | 'missing'>('wide')
+
+function updateImageLayout() {
+  const image = photo.value
+  if (!image?.complete) return
+  if (!image.naturalWidth) {
+    imageLayout.value = 'missing'
+    return
+  }
+  imageLayout.value =
+    image.naturalWidth === image.naturalHeight ? 'square' : 'wide'
+}
+
+watch(photo, updateImageLayout)
 </script>
 
 <template>
   <section
     class="hero"
-    :class="{ illustrated: block.imageUrl }"
+    :class="{ illustrated: block.imageUrl && imageLayout !== 'missing' }"
     :style="{
       backgroundColor: block.backgroundColor,
       color: block.textColor,
@@ -19,9 +35,15 @@ defineProps<{
   >
     <img
       v-if="block.imageUrl"
+      v-show="imageLayout !== 'missing'"
+      :key="block.imageUrl"
+      ref="photo"
+      :class="imageLayout"
       :src="block.imageUrl"
       alt=""
       :style="{ opacity: 1 - block.overlayOpacityPercent / 100 }"
+      @load="updateImageLayout"
+      @error="updateImageLayout"
     />
     <div
       class="content"
@@ -75,6 +97,14 @@ img {
   place-self: stretch;
   object-fit: cover;
   object-position: 65% center;
+}
+
+img.square {
+  left: auto;
+  width: 45%;
+  height: 100%;
+  object-position: center;
+  mask-image: none;
 }
 
 .content {

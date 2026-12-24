@@ -49,6 +49,24 @@ describe('inspector history', () => {
     expect(editor.selectedBlock.value).toMatchObject({ eyebrowIcon: 'coffee' })
   })
 
+  it('undoes replacing and removing a hero image without changing the overlay', () => {
+    const { editor, history, hero, updateField } = setup()
+    updateField(hero, 'overlayOpacityPercent', 30)
+    const original = editor.createSnapshot()
+    updateField(hero, 'imageUrl', '/images/products/ember-roast.webp')
+    const replaced = editor.createSnapshot()
+    updateField(hero, 'imageUrl', null)
+    const removed = editor.createSnapshot()
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(replaced)
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(original)
+    history.redo()
+    history.redo()
+    expect(editor.createSnapshot()).toEqual(removed)
+  })
+
   it('restores the button action and its target together on undo and redo', () => {
     const { editor, history, hero, updateField } = setup()
     const original = editor.createSnapshot()

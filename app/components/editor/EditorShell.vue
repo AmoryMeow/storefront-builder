@@ -283,6 +283,7 @@ onMounted(() => {
           :eyebrow-icon="selectedBlock.eyebrowIcon"
           :heading="selectedBlock.title"
           :description="selectedBlock.description"
+          :image-url="selectedBlock.imageUrl"
           :button-label="selectedBlock.buttonLabel"
           @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
           @update:eyebrow-icon="
@@ -292,6 +293,7 @@ onMounted(() => {
           @update:description="
             updateField(selectedBlock, 'description', $event)
           "
+          @update:image-url="updateField(selectedBlock, 'imageUrl', $event)"
           @update:button-label="
             updateField(selectedBlock, 'buttonLabel', $event)
           "
