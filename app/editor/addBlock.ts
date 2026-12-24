@@ -14,7 +14,7 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         eyebrowIcon: 'none',
         description: '',
         buttonLabel: '',
-        targetProductId: null,
+        buttonAction: { type: 'none' },
         imageUrl: null,
         textAlign: 'center',
         headingScalePercent: 100,

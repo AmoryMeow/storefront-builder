@@ -18,7 +18,7 @@ export function createDemoStorefront(): SavedStorefront {
         description:
           'Dark chocolate, candied orange and a hint of warming spice.',
         buttonLabel: 'Shop the blend',
-        targetProductId: 'winter-blend',
+        buttonAction: { type: 'add-to-cart', productId: 'winter-blend' },
         imageUrl: '/images/hero.webp',
         textAlign: 'left',
         headingScalePercent: 100,

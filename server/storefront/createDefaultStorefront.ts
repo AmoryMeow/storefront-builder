@@ -14,7 +14,7 @@ export function createDefaultStorefront(store: Store): Storefront {
         eyebrowIcon: 'none',
         description: store.description,
         buttonLabel: '',
-        targetProductId: null,
+        buttonAction: { type: 'none' },
         imageUrl: null,
         textAlign: 'center',
         headingScalePercent: 100,

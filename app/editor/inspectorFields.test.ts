@@ -49,6 +49,33 @@ describe('inspector history', () => {
     expect(editor.selectedBlock.value).toMatchObject({ eyebrowIcon: 'coffee' })
   })
 
+  it('restores the button action and its target together on undo and redo', () => {
+    const { editor, history, hero, updateField } = setup()
+    const original = editor.createSnapshot()
+    updateField(hero, 'buttonAction', {
+      type: 'scroll-to-block',
+      blockId: null,
+    })
+    const empty = editor.createSnapshot()
+    updateField(hero, 'buttonAction', {
+      type: 'scroll-to-block',
+      blockId: 'products-coffee',
+    })
+    const linked = editor.createSnapshot()
+    updateField(hero, 'buttonAction', { type: 'view-catalog' })
+    const catalog = editor.createSnapshot()
+    updateField(hero, 'buttonAction', { type: 'none' })
+
+    for (const snapshot of [catalog, linked, empty, original]) {
+      history.undo()
+      expect(editor.createSnapshot()).toEqual(snapshot)
+    }
+    for (const snapshot of [empty, linked, catalog]) {
+      history.redo()
+      expect(editor.createSnapshot()).toEqual(snapshot)
+    }
+  })
+
   it('records each slider gesture separately and starts a new group on field change', () => {
     const { editor, history, hero, updateField } = setup()
     const initial = editor.createSnapshot()

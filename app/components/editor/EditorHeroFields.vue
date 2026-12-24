@@ -61,6 +61,7 @@ const iconLabelId = useId()
       placeholder="Enter button text"
       :max-length="90"
     />
+    <slot name="buttonAction" />
   </EditorFieldGroup>
 </template>
 

@@ -16,13 +16,19 @@ export const eyebrowIconOptions = [
   'leaf',
 ] as const
 
+export type ButtonAction =
+  | { type: 'none' }
+  | { type: 'view-catalog' }
+  | { type: 'add-to-cart'; productId: string | null }
+  | { type: 'scroll-to-block'; blockId: string | null }
+
 export interface HeroBlock extends BaseBlock {
   kind: 'hero'
   eyebrow: string
   eyebrowIcon: (typeof eyebrowIconOptions)[number]
   description: string
   buttonLabel: string
-  targetProductId: string | null
+  buttonAction: ButtonAction
   imageUrl: string | null
   textAlign: 'left' | 'center' | 'right'
   headingScalePercent: number

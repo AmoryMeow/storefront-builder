@@ -20,7 +20,7 @@ describe('createDefaultStorefront', () => {
         eyebrowIcon: 'none',
         description: newStore.description,
         imageUrl: null,
-        targetProductId: null,
+        buttonAction: { type: 'none' },
       },
       {
         kind: 'product-list',

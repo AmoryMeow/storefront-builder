@@ -54,6 +54,12 @@ watch(
   { immediate: true },
 )
 
+const buttonTargetBlocks = computed(() =>
+  blocks.value.filter(
+    (block) => !block.hidden && block.id !== selectedBlockId.value,
+  ),
+)
+
 const showFilters = computed(
   () =>
     selectedBlock.value?.kind === 'product-list' &&
@@ -289,7 +295,17 @@ onMounted(() => {
           @update:button-label="
             updateField(selectedBlock, 'buttonLabel', $event)
           "
-        />
+        >
+          <template #buttonAction>
+            <EditorButtonAction
+              :model-value="selectedBlock.buttonAction"
+              :target-blocks="buttonTargetBlocks"
+              @update:model-value="
+                updateField(selectedBlock, 'buttonAction', $event)
+              "
+            />
+          </template>
+        </EditorHeroFields>
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
           :heading="selectedBlock.title"

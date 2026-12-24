@@ -15,7 +15,7 @@ describe('addBlock', () => {
       hidden: false,
       eyebrowIcon: 'none',
       imageUrl: null,
-      targetProductId: null,
+      buttonAction: { type: 'none' },
     })
   })
 
