@@ -60,7 +60,7 @@ export function useEditorState() {
     }
 
     return structuredClone({
-      blocks: toRaw(blocks.value),
+      blocks: blocks.value.map((block) => toRaw(block)),
       selectedBlockId: selectedBlockId.value,
       savedSources: sources,
     })

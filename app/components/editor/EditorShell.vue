@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import { Layers, Plus, Settings2, X } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
-import { addBlock } from '~/editor/addBlock'
-import { duplicateBlock } from '~/editor/duplicateBlock'
-import { moveBlock } from '~/editor/moveBlock'
-import {
-  removeBlock,
-  restoreBlock,
-  type RemovedBlock,
-} from '~/editor/removeBlock'
 import { resolveSelectedBlockId } from '~/editor/resolveSelectedBlockId'
 import type { Device } from '~/types/device'
 
@@ -31,14 +23,26 @@ const {
 const editor = useEditorState()
 const { blocks, selectedBlockId, selectedBlock, changeProductSource } = editor
 const history = useEditorHistory(editor)
-const lastRemoval = shallowRef<RemovedBlock | null>(null)
+const blockActions = useBlockActions(editor, history)
+const showRemovalNotice = ref(false)
 const undoButton = useTemplateRef('undoButton')
+
+watchEffect((onCleanup) => {
+  if (!showRemovalNotice.value) return
+  const stop = watch(
+    blocks,
+    () => {
+      showRemovalNotice.value = false
+    },
+    { deep: true, flush: 'sync' },
+  )
+  onCleanup(stop)
+})
 
 watch(
   () => storefront.value?.blocks,
   (source) => {
     history.reset()
-    lastRemoval.value = null
     blocks.value = structuredClone(source ?? [])
     selectedBlockId.value = resolveSelectedBlockId(
       blocks.value,
@@ -62,59 +66,40 @@ watch(
   { immediate: true },
 )
 
-function toggleVisibility(id: string) {
-  const block = blocks.value.find((block) => block.id === id)
-  if (!block) return
-
-  block.hidden = !block.hidden
-  selectedBlockId.value = resolveSelectedBlockId(
-    blocks.value,
-    selectedBlockId.value,
-  )
-}
-
 function insertBlock(kind: StorefrontBlock['kind']) {
-  const id = addBlock(blocks.value, kind, selectedBlockId.value)
-  if (activePanel.value) return selectLayer(id)
-  selectAndFocusLayer(id)
+  blockActions.insert(kind)
+  revealSelection()
 }
 
 function reorderBlock(id: string, targetIndex: number) {
-  moveBlock(blocks.value, id, targetIndex)
+  blockActions.move(id, targetIndex)
   if (id === selectedBlockId.value) scrollToBlock(id)
 }
 
 function duplicateSelectedBlock() {
-  if (!selectedBlock.value) return
-  const copyId = duplicateBlock(blocks.value, selectedBlock.value.id)
-  if (copyId) selectAndFocusLayer(copyId)
+  blockActions.duplicate()
+  revealSelection()
 }
 
 async function removeSelectedBlock() {
-  if (!selectedBlock.value) return
-  const removal = removeBlock(blocks.value, selectedBlock.value.id)
-  if (!removal) return
+  if (!blockActions.remove()) return
 
-  lastRemoval.value = removal
-  if (removal.selectedId) return selectAndFocusLayer(removal.selectedId)
+  showRemovalNotice.value = true
+  if (selectedBlockId.value) return revealSelection()
 
-  selectedBlockId.value = null
   closePanel()
   await nextTick()
   undoButton.value?.focus()
 }
 
 function undoRemoval() {
-  const removal = lastRemoval.value
-  if (!removal) return
-
-  restoreBlock(blocks.value, removal)
-  lastRemoval.value = null
-  selectAndFocusLayer(removal.block.id)
+  if (!showRemovalNotice.value) return
+  history.undo()
+  revealSelection()
 }
 
 function dismissRemoval() {
-  lastRemoval.value = null
+  showRemovalNotice.value = false
   focusSelection()
 }
 
@@ -125,9 +110,13 @@ function focusSelection() {
   else document.getElementById('layers-toggle')?.focus()
 }
 
-async function selectAndFocusLayer(id: string) {
-  await selectLayer(id)
-  focusSelection()
+async function revealSelection() {
+  const id = selectedBlockId.value
+  if (!id) return
+  const panel = activePanel.value
+  closePanel()
+  await scrollToBlock(id)
+  if (panel !== 'add') focusSelection()
 }
 
 function selectLayer(id: string) {
@@ -213,7 +202,7 @@ onMounted(() => {
           @add="insertBlock"
           @move="reorderBlock"
           @select="selectLayer"
-          @toggle-visibility="toggleVisibility"
+          @toggle-visibility="blockActions.toggleVisibility"
         />
       </template>
       <EditorBlockPicker v-else-if="panel.id === 'add'" @add="insertBlock" />
@@ -304,7 +293,7 @@ onMounted(() => {
       @select="selectCanvasBlock"
     />
 
-    <div v-if="lastRemoval" class="notice" :inert="activePanel !== null">
+    <div v-if="showRemovalNotice" class="notice" :inert="activePanel !== null">
       <span role="status">Block removed</span>
       <button ref="undoButton" type="button" @click="undoRemoval">Undo</button>
       <button type="button" aria-label="Dismiss" @click="dismissRemoval">
