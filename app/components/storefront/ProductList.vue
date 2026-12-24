@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import type { ProductListBlock } from '#shared/types/storefront'
 import { selectProducts } from '#shared/utils/selectProducts'
+import { sortProducts } from '#shared/utils/sortProducts'
 
 const props = defineProps<{
   block: ProductListBlock
@@ -12,8 +13,11 @@ const [store, catalog] = await Promise.all([
   useFetch('/api/products'),
 ])
 
-const products = computed(() =>
+const selectedProducts = computed(() =>
   selectProducts(catalog.data.value ?? [], props.block.source),
+)
+const products = computed(() =>
+  sortProducts(selectedProducts.value, props.block.sortBy),
 )
 
 const isCarousel = computed(() => props.block.layout === 'carousel')
@@ -51,6 +55,16 @@ watch(
     observer.observe(element)
     if (element.firstElementChild) observer.observe(element.firstElementChild)
     onCleanup(() => observer.disconnect())
+  },
+  { flush: 'post' },
+)
+
+watch(
+  () => props.block.sortBy,
+  () => {
+    if (isCarousel.value) {
+      track.value?.scrollTo({ left: 0, behavior: 'instant' })
+    }
   },
   { flush: 'post' },
 )

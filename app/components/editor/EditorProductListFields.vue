@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { ProductSource } from '#shared/types/product'
+import type { ProductSort, ProductSource } from '#shared/types/product'
 import type { ProductListBlock } from '#shared/types/storefront'
 
 const sourceType = defineModel<ProductSource['type']>('sourceType', {
   required: true,
 })
+const sortBy = defineModel<ProductSort>('sortBy', { required: true })
 const layout = defineModel<ProductListBlock['layout']>('layout', {
   required: true,
 })
@@ -16,6 +17,13 @@ const showPrices = defineModel<boolean>('showPrices', { required: true })
 
 const sourceOptions = ['all', 'filtered'] as const
 const sourceLabels = { all: 'All products', filtered: 'Filtered' }
+const sortLabels = {
+  default: 'Default',
+  'price-asc': 'Price, low to high',
+  'price-desc': 'Price, high to low',
+  'name-asc': 'Name, A to Z',
+  'name-desc': 'Name, Z to A',
+} satisfies Record<ProductSort, string>
 const layoutOptions: ProductListBlock['layout'][] = ['grid', 'carousel']
 const columnOptions = [2, 3, 4] as const
 const sourceLabelId = useId()
@@ -36,6 +44,14 @@ const columnsLabelId = useId()
     </UiSegmentedControl>
   </div>
   <slot />
+  <label class="field">
+    Sort by
+    <select v-model="sortBy">
+      <option v-for="(label, value) in sortLabels" :key="value" :value="value">
+        {{ label }}
+      </option>
+    </select>
+  </label>
   <div class="field">
     <span :id="layoutLabelId">Layout</span>
     <UiSegmentedControl
@@ -66,5 +82,22 @@ const columnsLabelId = useId()
 
 .layout-options {
   text-transform: capitalize;
+}
+
+select {
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background-color: var(--color-surface);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+select:focus {
+  border-color: var(--color-primary);
+  outline: 3px solid var(--color-primary-light);
 }
 </style>

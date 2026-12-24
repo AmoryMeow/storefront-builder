@@ -1,4 +1,4 @@
-import type { ProductSource } from './product'
+import type { ProductSort, ProductSource } from './product'
 
 interface BaseBlock {
   id: string
@@ -23,6 +23,7 @@ export interface HeroBlock extends BaseBlock {
 export interface ProductListBlock extends BaseBlock {
   kind: 'product-list'
   source: ProductSource
+  sortBy: ProductSort
   layout: 'grid' | 'carousel' | 'editorial'
   productsPerRow: 2 | 3 | 4
   showPrices: boolean

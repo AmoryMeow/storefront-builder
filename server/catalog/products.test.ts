@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { selectProducts } from '../../shared/utils/selectProducts'
+import { sortProducts } from '../../shared/utils/sortProducts'
 import { products } from '../mocks/products'
 import { productQuery } from './productQuery'
 
@@ -81,5 +82,39 @@ describe('manual selection', () => {
       'sage-mug',
       'winter-blend',
     ])
+  })
+})
+
+describe('product sorting', () => {
+  const ids = ['winter-blend', 'forest-mist', 'ember-roast', 'golden-hour']
+  const selection = Object.freeze(
+    selectProducts(products, { type: 'manual', productIds: ids }),
+  )
+
+  it('uses sale prices and preserves the original order for equal prices', () => {
+    expect(sortProducts(selection, 'price-asc').map((item) => item.id)).toEqual(
+      ['golden-hour', 'winter-blend', 'ember-roast', 'forest-mist'],
+    )
+    expect(
+      sortProducts(selection, 'price-desc').map((item) => item.id),
+    ).toEqual(['forest-mist', 'winter-blend', 'ember-roast', 'golden-hour'])
+  })
+
+  it('sorts by name in both directions without changing the selection', () => {
+    const alphabetical = [
+      'ember-roast',
+      'forest-mist',
+      'golden-hour',
+      'winter-blend',
+    ]
+    expect(sortProducts(selection, 'name-asc').map((item) => item.id)).toEqual(
+      alphabetical,
+    )
+    expect(sortProducts(selection, 'name-desc').map((item) => item.id)).toEqual(
+      alphabetical.toReversed(),
+    )
+    expect(sortProducts(selection, 'default').map((item) => item.id)).toEqual(
+      ids,
+    )
   })
 })

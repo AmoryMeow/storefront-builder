@@ -15,6 +15,9 @@ export interface Product {
   stock: number
 }
 
+export type ProductSort =
+  'default' | 'price-asc' | 'price-desc' | 'name-asc' | 'name-desc'
+
 export interface CategoryFilter {
   mode: 'include' | 'exclude'
   ids: string[]
