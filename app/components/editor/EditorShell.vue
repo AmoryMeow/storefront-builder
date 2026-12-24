@@ -21,9 +21,10 @@ const {
   refresh: loadCategories,
 } = useFetch('/api/categories', { immediate: false })
 const editor = useEditorState()
-const { blocks, selectedBlockId, selectedBlock, changeProductSource } = editor
+const { blocks, selectedBlockId, selectedBlock } = editor
 const history = useEditorHistory(editor)
 const blockActions = useBlockActions(editor, history)
+const { updateField, changeProductSource } = useInspectorFields(editor, history)
 const showRemovalNotice = ref(false)
 const undoButton = useTemplateRef('undoButton')
 
@@ -209,27 +210,49 @@ onMounted(() => {
       <EditorInspector
         v-else-if="selectedBlock"
         :key="selectedBlock.id"
-        v-model:heading="selectedBlock.title"
-        v-model:text-color="selectedBlock.textColor"
-        v-model:background-color="selectedBlock.backgroundColor"
+        :heading="selectedBlock.title"
+        :text-color="selectedBlock.textColor"
+        :background-color="selectedBlock.backgroundColor"
         :kind="selectedBlock.kind"
+        @update:heading="updateField(selectedBlock, 'title', $event)"
+        @update:text-color="updateField(selectedBlock, 'textColor', $event)"
+        @update:background-color="
+          updateField(selectedBlock, 'backgroundColor', $event)
+        "
+        @change="history.endGroup"
         @duplicate="duplicateSelectedBlock"
         @remove="removeSelectedBlock"
       >
         <EditorHeroFields
           v-if="selectedBlock.kind === 'hero'"
-          v-model:eyebrow="selectedBlock.eyebrow"
-          v-model:description="selectedBlock.description"
-          v-model:button-label="selectedBlock.buttonLabel"
+          :eyebrow="selectedBlock.eyebrow"
+          :description="selectedBlock.description"
+          :button-label="selectedBlock.buttonLabel"
+          @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
+          @update:description="
+            updateField(selectedBlock, 'description', $event)
+          "
+          @update:button-label="
+            updateField(selectedBlock, 'buttonLabel', $event)
+          "
         />
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
-          v-model:sort-by="selectedBlock.sortBy"
-          v-model:product-limit="selectedBlock.productLimit"
-          v-model:layout="selectedBlock.layout"
-          v-model:products-per-row="selectedBlock.productsPerRow"
-          v-model:show-prices="selectedBlock.showPrices"
+          :sort-by="selectedBlock.sortBy"
+          :product-limit="selectedBlock.productLimit"
+          :layout="selectedBlock.layout"
+          :products-per-row="selectedBlock.productsPerRow"
+          :show-prices="selectedBlock.showPrices"
           :source-type="selectedBlock.source.type"
+          @update:sort-by="updateField(selectedBlock, 'sortBy', $event)"
+          @update:product-limit="
+            updateField(selectedBlock, 'productLimit', $event)
+          "
+          @update:layout="updateField(selectedBlock, 'layout', $event)"
+          @update:products-per-row="
+            updateField(selectedBlock, 'productsPerRow', $event)
+          "
+          @update:show-prices="updateField(selectedBlock, 'showPrices', $event)"
           @update:source-type="changeProductSource"
         >
           <template v-if="selectedBlock.source.type === 'filtered'">
@@ -244,37 +267,54 @@ onMounted(() => {
             </div>
             <EditorCategoryFilter
               v-else-if="categories?.length"
-              v-model="selectedBlock.source.categories"
+              :model-value="selectedBlock.source.categories"
               :categories="categories"
+              @update:model-value="
+                updateField(selectedBlock.source, 'categories', $event)
+              "
             />
             <p v-else-if="categoryStatus === 'success'">
               No categories available.
             </p>
             <div>
               <UiCheckboxField
-                v-model="selectedBlock.source.inStockOnly"
+                :model-value="selectedBlock.source.inStockOnly"
                 label="In stock only"
+                @update:model-value="
+                  updateField(selectedBlock.source, 'inStockOnly', $event)
+                "
               />
               <UiCheckboxField
-                v-model="selectedBlock.source.onSaleOnly"
+                :model-value="selectedBlock.source.onSaleOnly"
                 label="On sale only"
+                @update:model-value="
+                  updateField(selectedBlock.source, 'onSaleOnly', $event)
+                "
               />
             </div>
           </template>
           <EditorProductPicker
             v-else-if="selectedBlock.source.type === 'manual'"
-            v-model="selectedBlock.source.productIds"
+            :model-value="selectedBlock.source.productIds"
             :sort-by="selectedBlock.sortBy"
+            @update:model-value="
+              updateField(selectedBlock.source, 'productIds', $event)
+            "
           />
         </EditorProductListFields>
         <template v-if="selectedBlock.kind === 'hero'" #design>
           <EditorHeroDesign
-            v-model:text-align="selectedBlock.textAlign"
-            v-model:heading-scale-percent="selectedBlock.headingScalePercent"
-            v-model:overlay-opacity-percent="
-              selectedBlock.overlayOpacityPercent
-            "
+            :text-align="selectedBlock.textAlign"
+            :heading-scale-percent="selectedBlock.headingScalePercent"
+            :overlay-opacity-percent="selectedBlock.overlayOpacityPercent"
             :has-image="Boolean(selectedBlock.imageUrl)"
+            @update:text-align="updateField(selectedBlock, 'textAlign', $event)"
+            @update:heading-scale-percent="
+              updateField(selectedBlock, 'headingScalePercent', $event)
+            "
+            @update:overlay-opacity-percent="
+              updateField(selectedBlock, 'overlayOpacityPercent', $event)
+            "
           />
         </template>
       </EditorInspector>

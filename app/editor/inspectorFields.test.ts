@@ -1,0 +1,116 @@
+import { assert, describe, expect, it } from 'vitest'
+import { createDemoStorefront } from '../../server/mocks/storefront'
+import { useBlockActions } from '../composables/useBlockActions'
+import { useEditorHistory } from '../composables/useEditorHistory'
+import { useEditorState } from '../composables/useEditorState'
+import { useInspectorFields } from '../composables/useInspectorFields'
+
+function setup() {
+  const editor = useEditorState()
+  editor.blocks.value = createDemoStorefront().blocks
+  editor.selectedBlockId.value = 'hero-1'
+  const history = useEditorHistory(editor)
+  const fields = useInspectorFields(editor, history)
+  const hero = editor.selectedBlock.value
+  assert(hero?.kind === 'hero')
+  return { editor, history, hero, ...fields }
+}
+
+describe('inspector history', () => {
+  it('updates the preview immediately and undoes an ongoing text edit in one step', () => {
+    const { editor, history, hero, updateField } = setup()
+    updateField(hero, 'title', 'S')
+    updateField(hero, 'title', 'Spring')
+    updateField(hero, 'title', 'Spring blend')
+    expect(editor.selectedBlock.value?.title).toBe('Spring blend')
+    expect(history.canUndo.value).toBe(true)
+
+    history.undo()
+    expect(editor.selectedBlock.value?.title).toBe('Winter Blend')
+    expect(history.canUndo.value).toBe(false)
+    history.redo()
+    expect(editor.selectedBlock.value?.title).toBe('Spring blend')
+  })
+
+  it('records each slider gesture separately and starts a new group on field change', () => {
+    const { editor, history, hero, updateField } = setup()
+    const initial = editor.createSnapshot()
+    updateField(hero, 'headingScalePercent', 90)
+    updateField(hero, 'headingScalePercent', 85)
+    history.endGroup()
+    const first = editor.createSnapshot()
+    updateField(hero, 'headingScalePercent', 110)
+    updateField(hero, 'headingScalePercent', 120)
+    const second = editor.createSnapshot()
+    updateField(hero, 'overlayOpacityPercent', 30)
+
+    for (const snapshot of [second, first, initial]) {
+      history.undo()
+      expect(editor.createSnapshot()).toEqual(snapshot)
+    }
+  })
+
+  it('preserves redo when a field returns to its initial value', () => {
+    const { editor, history, hero, updateField } = setup()
+    updateField(hero, 'title', 'New arrivals')
+    history.undo()
+    const restored = editor.selectedBlock.value
+    assert.isDefined(restored)
+    updateField(restored, 'title', 'Winter')
+    expect(history.canRedo.value).toBe(false)
+    updateField(restored, 'title', 'Winter Blend')
+    history.endGroup()
+    expect(history.canUndo.value).toBe(false)
+    expect(history.canRedo.value).toBe(true)
+  })
+
+  it('separates edits across selections and block operations', () => {
+    const { editor, history, hero, updateField } = setup()
+    const actions = useBlockActions(editor, history)
+    updateField(hero, 'title', 'Seasonal')
+    editor.selectedBlockId.value = 'products-coffee'
+    editor.selectedBlockId.value = hero.id
+    updateField(hero, 'title', 'Seasonal blends')
+    actions.duplicate()
+
+    history.undo()
+    expect(editor.selectedBlock.value?.title).toBe('Seasonal blends')
+    history.undo()
+    expect(editor.selectedBlock.value?.title).toBe('Seasonal')
+    history.undo()
+    expect(editor.selectedBlock.value?.title).toBe('Winter Blend')
+  })
+
+  it('records toggles, source switches and manual order as individual steps', () => {
+    const { editor, history, updateField, changeProductSource } = setup()
+    editor.selectedBlockId.value = 'products-coffee'
+    const list = editor.selectedBlock.value
+    assert(list?.kind === 'product-list')
+    const snapshots = [editor.createSnapshot()]
+    updateField(list, 'showPrices', false)
+    snapshots.push(editor.createSnapshot())
+    updateField(list, 'showPrices', true)
+    snapshots.push(editor.createSnapshot())
+    changeProductSource('manual')
+    assert(list.source.type === 'manual')
+    snapshots.push(editor.createSnapshot())
+    updateField(list.source, 'productIds', ['winter-blend', 'sage-mug'])
+    snapshots.push(editor.createSnapshot())
+    updateField(list.source, 'productIds', ['sage-mug', 'winter-blend'])
+
+    for (const snapshot of snapshots.reverse()) {
+      history.undo()
+      expect(editor.createSnapshot()).toEqual(snapshot)
+    }
+    expect(history.canUndo.value).toBe(false)
+  })
+
+  it('discards an unfinished field edit on reset', () => {
+    const { history, hero, updateField } = setup()
+    updateField(hero, 'textColor', '#123456')
+    history.reset()
+    history.endGroup()
+    expect(history.canUndo.value).toBe(false)
+    expect(history.canRedo.value).toBe(false)
+  })
+})
