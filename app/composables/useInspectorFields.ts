@@ -1,5 +1,6 @@
 import type { ProductSource } from '#shared/types/product'
-import type { FaqBlock } from '#shared/types/storefront'
+import type { FaqBlock, NavigationLink } from '#shared/types/storefront'
+import { moveItem } from '../editor/moveItem'
 import type { useEditorHistory } from './useEditorHistory'
 import type { useEditorState } from './useEditorState'
 
@@ -10,6 +11,8 @@ const groupedFields = new Set([
   'answer',
   'eyebrow',
   'description',
+  'copyright',
+  'label',
   'buttonLabel',
   'headingScalePercent',
   'overlayOpacityPercent',
@@ -50,5 +53,33 @@ export function useInspectorFields(
     history.edit(() => block.items.splice(index, 1))
   }
 
-  return { updateField, changeProductSource, addFaqItem, removeFaqItem }
+  function addLink(links: NavigationLink[]) {
+    history.edit(() => {
+      links.push({
+        id: crypto.randomUUID(),
+        label: '',
+        action: { type: 'view-catalog' },
+      })
+    })
+  }
+
+  function removeLink(links: NavigationLink[], id: string) {
+    const index = links.findIndex((link) => link.id === id)
+    if (index < 0) return
+    history.edit(() => links.splice(index, 1))
+  }
+
+  function moveLink(links: NavigationLink[], id: string, target: number) {
+    history.edit(() => moveItem(links, id, target))
+  }
+
+  return {
+    updateField,
+    changeProductSource,
+    addFaqItem,
+    removeFaqItem,
+    addLink,
+    removeLink,
+    moveLink,
+  }
 }

@@ -7,25 +7,34 @@ import {
   GripVertical,
   Plus,
 } from '@lucide/vue'
-import type { StorefrontBlock } from '#shared/types/storefront'
+import type {
+  StorefrontBlock,
+  StorefrontHeader,
+  StorefrontFooter,
+} from '#shared/types/storefront'
+import type { AreaKind, LayerTarget } from '~/types/layer'
 import { blockTypes } from '~/data/blockTypes'
 
 const props = defineProps<{
+  header: StorefrontHeader | null
   blocks: StorefrontBlock[]
+  footer: StorefrontFooter | null
   selectedBlockId: string | null
+  selectedArea: AreaKind | null
 }>()
 
 const emit = defineEmits<{
   add: [kind: StorefrontBlock['kind']]
   move: [id: string, targetIndex: number]
-  select: [id: string]
+  select: [target: LayerTarget]
+  toggleArea: [kind: AreaKind]
   toggleVisibility: [id: string]
 }>()
 
 const picker = useTemplateRef('picker')
 const trigger = useTemplateRef('trigger')
 const announcement = ref('')
-const { preview, start, wasDragged } = useLayerDrag()
+const { preview, start, wasDragged } = useListDrag()
 const controlsId = ref<string | null>(null)
 const directions = [
   { name: 'up', offset: -1, icon: ChevronUp },
@@ -76,6 +85,14 @@ function cancel(event: KeyboardEvent) {
 </script>
 
 <template>
+  <EditorAreaLayer
+    v-if="header"
+    kind="header"
+    :hidden="header.hidden"
+    :selected="selectedArea === 'header'"
+    @select="emit('select', { kind: 'header' })"
+    @toggle="emit('toggleArea', 'header')"
+  />
   <ol v-if="blocks.length" :class="{ dragging: preview }">
     <li
       v-for="(block, index) in blocks"
@@ -110,7 +127,7 @@ function cancel(event: KeyboardEvent) {
         type="button"
         :aria-pressed="selectedBlockId === block.id"
         :disabled="block.hidden"
-        @click="emit('select', block.id)"
+        @click="emit('select', { kind: 'block', id: block.id })"
       >
         <span>
           <span class="title">{{ block.title || 'Untitled' }}</span>
@@ -147,6 +164,14 @@ function cancel(event: KeyboardEvent) {
     </li>
   </ol>
   <p v-else class="empty">No blocks yet.</p>
+  <EditorAreaLayer
+    v-if="footer"
+    kind="footer"
+    :hidden="footer.hidden"
+    :selected="selectedArea === 'footer'"
+    @select="emit('select', { kind: 'footer' })"
+    @toggle="emit('toggleArea', 'footer')"
+  />
   <div
     v-if="preview"
     class="drag-preview"
@@ -172,7 +197,8 @@ function cancel(event: KeyboardEvent) {
 <style scoped>
 ol {
   margin: 12px -8px 0;
-  padding: 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--color-border);
   list-style: none;
 }
 

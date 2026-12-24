@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   label: string
+  disabled?: boolean
 }>()
 
 const model = defineModel<boolean>()
@@ -9,7 +10,7 @@ const model = defineModel<boolean>()
 <template>
   <label>
     {{ label }}
-    <input v-model="model" type="checkbox" />
+    <input v-model="model" type="checkbox" :disabled="disabled" />
   </label>
 </template>
 
@@ -35,5 +36,10 @@ input {
 input:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+label:has(:disabled) {
+  color: var(--color-text-muted);
+  cursor: default;
 }
 </style>

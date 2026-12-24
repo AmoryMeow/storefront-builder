@@ -7,6 +7,7 @@ export function createDefaultStorefront(store: Store): Storefront {
     storeId: store.id,
     header: {
       hidden: false,
+      layout: 'split',
       showStoreName: true,
       showLogo: true,
       showCart: true,
@@ -56,6 +57,7 @@ export function createDefaultStorefront(store: Store): Storefront {
     ],
     footer: {
       hidden: false,
+      layout: 'split',
       showStoreName: true,
       description: store.description,
       copyright: `© ${store.name}`,

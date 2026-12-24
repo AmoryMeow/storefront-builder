@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { Copy, Trash2 } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
-import { blockTypes } from '~/data/blockTypes'
+import { areaTypes, blockTypes } from '~/data/blockTypes'
+import type { AreaKind } from '~/types/layer'
 
-defineProps<{
-  kind: StorefrontBlock['kind']
+const props = defineProps<{
+  kind: StorefrontBlock['kind'] | AreaKind
 }>()
+
+const types = { ...blockTypes, ...areaTypes }
+const fixed = computed(() => props.kind in areaTypes)
 
 const emit = defineEmits<{
   duplicate: []
@@ -39,26 +43,28 @@ function moveTab(offset: number) {
   <div class="inspector-content">
     <header>
       <h3>
-        <component :is="blockTypes[kind].icon" :size="18" aria-hidden="true" />
-        {{ blockTypes[kind].label }}
+        <component :is="types[kind].icon" :size="18" aria-hidden="true" />
+        {{ types[kind].label }}
       </h3>
-      <button
-        type="button"
-        aria-label="Duplicate block"
-        title="Duplicate block"
-        @click="emit('duplicate')"
-      >
-        <Copy :size="17" aria-hidden="true" />
-      </button>
-      <button
-        class="remove"
-        type="button"
-        aria-label="Remove block"
-        title="Remove block"
-        @click="emit('remove')"
-      >
-        <Trash2 :size="17" aria-hidden="true" />
-      </button>
+      <template v-if="!fixed">
+        <button
+          type="button"
+          aria-label="Duplicate block"
+          title="Duplicate block"
+          @click="emit('duplicate')"
+        >
+          <Copy :size="17" aria-hidden="true" />
+        </button>
+        <button
+          class="remove"
+          type="button"
+          aria-label="Remove block"
+          title="Remove block"
+          @click="emit('remove')"
+        >
+          <Trash2 :size="17" aria-hidden="true" />
+        </button>
+      </template>
     </header>
     <div
       class="tabs"

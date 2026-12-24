@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { ButtonAction, StorefrontBlock } from '#shared/types/storefront'
-import { blockTypes } from '~/data/blockTypes'
 
-const props = defineProps<{
+defineProps<{
   targetBlocks: readonly StorefrontBlock[]
 }>()
 
@@ -47,26 +46,10 @@ const targetId = computed({
   },
 })
 
-const targets = computed(() => {
-  if (needsProduct.value) {
-    return (products.value ?? []).map((product) => ({
-      id: product.id,
-      label: product.name,
-      disabled: product.stock <= 0,
-    }))
-  }
-
-  return props.targetBlocks.map((block, index) => ({
-    id: block.id,
-    label: `${index + 1}. ${block.title.trim() || blockTypes[block.kind].label}`,
-    disabled: false,
-  }))
-})
-
 const missingTarget = computed(
   () =>
     targetId.value !== null &&
-    !targets.value.some(({ id }) => id === targetId.value),
+    !products.value?.some(({ id }) => id === targetId.value),
 )
 </script>
 
@@ -84,36 +67,39 @@ const missingTarget = computed(
       {{ labels[option] }}
     </UiSegmentedControl>
   </div>
-  <template v-if="action.type !== 'view-catalog'">
-    <p v-if="needsProduct && status === 'error'" role="alert">
+  <EditorBlockTarget
+    v-if="action.type === 'scroll-to-block'"
+    v-model="targetId"
+    label="Block"
+    :blocks="targetBlocks"
+  />
+  <template v-else-if="needsProduct">
+    <p v-if="status === 'error'" role="alert">
       Could not load products.
       <button type="button" @click="refresh()">Try again</button>
     </p>
-    <p v-else-if="needsProduct && status !== 'success'" role="status">
-      Loading products…
-    </p>
+    <p v-else-if="status !== 'success'" role="status">Loading products…</p>
     <label v-else class="field">
-      {{ needsProduct ? 'Product' : 'Block' }}
+      Product
       <select v-model="targetId">
-        <option :value="null">
-          {{ needsProduct ? 'Choose a product' : 'Choose a block' }}
-        </option>
+        <option :value="null">Choose a product</option>
         <option v-if="missingTarget" :value="targetId" disabled>
-          {{ needsProduct ? 'Unavailable product' : 'Unavailable block' }}
+          Unavailable product
         </option>
         <option
-          v-for="target in targets"
-          :key="target.id"
-          :value="target.id"
-          :disabled="target.disabled"
+          v-for="product in products"
+          :key="product.id"
+          :value="product.id"
+          :disabled="product.stock <= 0"
         >
-          {{ target.label }}{{ target.disabled ? ' (out of stock)' : '' }}
+          {{ product.name }}{{ product.stock <= 0 ? ' (out of stock)' : '' }}
         </option>
       </select>
-      <span v-if="!targets.some((target) => !target.disabled)" role="status">
-        {{
-          needsProduct ? 'No products in stock.' : 'No other visible blocks.'
-        }}
+      <span
+        v-if="!products?.some((product) => product.stock > 0)"
+        role="status"
+      >
+        No products in stock.
       </span>
     </label>
   </template>

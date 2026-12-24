@@ -4,11 +4,14 @@ import {
   LayoutGrid,
   Megaphone,
   PanelLeft,
+  PanelTop,
+  PanelBottom,
   TextAlignStart,
   TextQuote,
   type LucideIcon,
 } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
+import type { AreaKind } from '~/types/layer'
 
 export const blockTypes = {
   hero: { icon: Image, label: 'Hero banner' },
@@ -19,3 +22,8 @@ export const blockTypes = {
   quote: { icon: TextQuote, label: 'Quote' },
   faq: { icon: CircleQuestionMark, label: 'FAQ' },
 } satisfies Record<StorefrontBlock['kind'], { icon: LucideIcon; label: string }>
+
+export const areaTypes = {
+  header: { icon: PanelTop, label: 'Header' },
+  footer: { icon: PanelBottom, label: 'Footer' },
+} satisfies Record<AreaKind, { icon: LucideIcon; label: string }>

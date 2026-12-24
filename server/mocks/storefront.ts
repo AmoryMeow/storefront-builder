@@ -10,6 +10,7 @@ export function createDemoStorefront(): SavedStorefront {
     updatedAt: '2026-12-01T10:00:00Z',
     header: {
       hidden: false,
+      layout: 'split',
       showStoreName: true,
       showLogo: true,
       showCart: true,
@@ -90,6 +91,7 @@ export function createDemoStorefront(): SavedStorefront {
     ],
     footer: {
       hidden: false,
+      layout: 'split',
       showStoreName: true,
       description: store.description,
       copyright: '© 2026 Morrow Coffee Roasters',

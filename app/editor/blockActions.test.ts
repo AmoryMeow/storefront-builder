@@ -6,16 +6,77 @@ import { useEditorState } from '../composables/useEditorState'
 
 function setup() {
   const editor = useEditorState()
-  editor.blocks.value = createDemoStorefront().blocks
-  editor.selectedBlockId.value = 'hero-1'
+  editor.loadStorefront(createDemoStorefront())
   const history = useEditorHistory(editor)
   const actions = useBlockActions(editor, history)
   return { editor, history, actions }
 }
 
 describe('block actions', () => {
+  it('restores an empty selection when undoing the first insertion', () => {
+    const { editor, history, actions } = setup()
+    actions.insert('faq')
+    expect(editor.selectedBlock.value?.kind).toBe('faq')
+    history.undo()
+    expect(editor.selection.value).toBeNull()
+    history.redo()
+    expect(editor.selectedBlock.value?.kind).toBe('faq')
+  })
+
+  it.each(['header', 'footer'] as const)(
+    'keeps the %s fixed and inserts blocks next to it',
+    (kind) => {
+      const { editor, actions, history } = setup()
+      editor.selection.value = { kind }
+      expect(editor.selectedBlock.value).toBeUndefined()
+      actions.duplicate()
+      expect(actions.remove()).toBe(false)
+      expect(history.canUndo.value).toBe(false)
+
+      actions.insert('faq')
+      const position = kind === 'header' ? 0 : -1
+      expect(editor.blocks.value.at(position)?.kind).toBe('faq')
+      expect(editor.selectedArea.value).toBeNull()
+      history.undo()
+      expect(editor.selectedArea.value).toBe(kind)
+      expect(editor.blocks.value).toHaveLength(3)
+    },
+  )
+
+  it('preserves area selection when reordering or hiding other layers', () => {
+    const { editor, actions, history } = setup()
+    editor.selection.value = { kind: 'footer' }
+    actions.move('products-coffee', 2)
+    actions.toggleVisibility('hero-1')
+    actions.toggleAreaVisibility('header')
+    expect(editor.selectedArea.value).toBe('footer')
+    actions.toggleAreaVisibility('footer')
+    expect(editor.selectedBlockId.value).toBe('products-coffee')
+    history.undo()
+    expect(editor.selectedArea.value).toBe('footer')
+    expect(editor.footer.value?.hidden).toBe(false)
+    history.redo()
+    expect(editor.footer.value?.hidden).toBe(true)
+    expect(editor.selectedBlockId.value).toBe('products-coffee')
+  })
+
+  it('selects the remaining area and clears selection when both are hidden', () => {
+    const { editor, actions, history } = setup()
+    editor.loadStorefront({ ...createDemoStorefront(), blocks: [] })
+    editor.selection.value = { kind: 'header' }
+    actions.toggleAreaVisibility('header')
+    expect(editor.selectedArea.value).toBe('footer')
+    actions.toggleAreaVisibility('footer')
+    expect(editor.selection.value).toBeNull()
+    actions.toggleAreaVisibility('header')
+    expect(editor.selectedArea.value).toBe('header')
+    history.undo()
+    expect(editor.selection.value).toBeNull()
+  })
+
   it('records one step per operation and replays the same IDs and selection', () => {
     const { editor, history, actions } = setup()
+    editor.selectedBlockId.value = 'hero-1'
     const steps = [editor.createSnapshot()]
 
     actions.insert('product-list')
@@ -81,7 +142,8 @@ describe('block actions', () => {
   })
 
   it('preserves redo for no-ops and clears it on a new action', () => {
-    const { history, actions } = setup()
+    const { editor, history, actions } = setup()
+    editor.selectedBlockId.value = 'hero-1'
     actions.remove()
     history.undo()
 

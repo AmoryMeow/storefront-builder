@@ -111,8 +111,11 @@ export interface NavigationLink {
   action: NavigationAction
 }
 
+export const areaLayouts = ['split', 'centered'] as const
+
 interface StorefrontArea {
   hidden: boolean
+  layout: (typeof areaLayouts)[number]
   showStoreName: boolean
   links: NavigationLink[]
   textColor: string

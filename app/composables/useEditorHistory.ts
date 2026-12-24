@@ -2,6 +2,7 @@ import { computed, shallowReactive, shallowRef, toRaw, watch } from 'vue'
 import type { EditorSnapshot, useEditorState } from './useEditorState'
 
 const historyLimit = 40
+const contentKeys = ['header', 'blocks', 'footer'] as const
 
 interface EditGroup {
   target: object
@@ -17,15 +18,17 @@ export function useEditorHistory(editor: ReturnType<typeof useEditorState>) {
   const canUndo = computed(() => group.value !== null || past.length > 0)
   const canRedo = computed(() => group.value === null && future.length > 0)
 
-  watch(editor.selectedBlockId, endGroup, { flush: 'sync' })
+  watch([editor.selectedBlockId, editor.selectedArea], endGroup, {
+    flush: 'sync',
+  })
 
   function commit(before: EditorSnapshot) {
-    if (
-      JSON.stringify(before.blocks) ===
-      JSON.stringify(toRaw(editor.blocks.value))
-    ) {
-      return
-    }
+    const changed = contentKeys.some(
+      (key) =>
+        JSON.stringify(before[key]) !==
+        JSON.stringify(toRaw(editor[key].value)),
+    )
+    if (!changed) return
 
     past.push(before)
     if (past.length > historyLimit) past.shift()

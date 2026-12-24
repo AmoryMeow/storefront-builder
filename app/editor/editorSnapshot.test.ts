@@ -1,16 +1,66 @@
 import { assert, describe, expect, it } from 'vitest'
-import { isReactive } from 'vue'
+import { isReactive, reactive } from 'vue'
 import { createDemoStorefront } from '../../server/mocks/storefront'
 import { useEditorState } from '../composables/useEditorState'
 
 function createEditor() {
   const editor = useEditorState()
-  editor.blocks.value = createDemoStorefront().blocks
+  editor.loadStorefront(createDemoStorefront())
   editor.selectedBlockId.value = 'products-coffee'
   return editor
 }
 
 describe('editor snapshots', () => {
+  it('opens the storefront without selecting a layer on load or reload', () => {
+    const editor = useEditorState()
+    const source = createDemoStorefront()
+    editor.loadStorefront(source)
+    expect(editor.selection.value).toBeNull()
+
+    editor.selection.value = { kind: 'header' }
+    editor.loadStorefront(source)
+    expect(editor.selection.value).toBeNull()
+
+    editor.selectedBlockId.value = 'products-coffee'
+    editor.loadStorefront(source)
+    expect(editor.selection.value).toBeNull()
+  })
+
+  it('isolates the loaded storefront from edits and repeated restores', () => {
+    const source = reactive(createDemoStorefront())
+    const editor = useEditorState()
+    editor.loadStorefront(source)
+    const snapshot = editor.createSnapshot()
+
+    for (let i = 0; i < 2; i++) {
+      const action = editor.header.value?.links[0]?.action
+      assert(action?.type === 'scroll-to-block')
+      action.blockId = null
+      editor.footer.value?.links.pop()
+      editor.blocks.value.pop()
+      editor.restoreSnapshot(snapshot)
+
+      expect(editor.header.value).toEqual(source.header)
+      expect(editor.footer.value).toEqual(source.footer)
+      expect(editor.blocks.value).toEqual(source.blocks)
+      expect(isReactive(editor.header.value?.links[0]?.action)).toBe(true)
+      expect(isReactive(editor.footer.value)).toBe(true)
+    }
+    expect(source).toEqual(createDemoStorefront())
+  })
+
+  it('clears all areas when the storefront is unavailable', () => {
+    const editor = createEditor()
+    editor.loadStorefront(null)
+    expect(editor.createSnapshot()).toEqual({
+      header: null,
+      blocks: [],
+      footer: null,
+      selection: null,
+      savedSources: {},
+    })
+  })
+
   it('restores the order, visibility, selection and nested settings', () => {
     const editor = createEditor()
     const coffee = editor.selectedBlock.value
@@ -86,14 +136,16 @@ describe('editor snapshots', () => {
     editor.blocks.value = []
     editor.selectedBlockId.value = null
     const snapshot = editor.createSnapshot()
+    const { header, footer } = createDemoStorefront()
     expect(snapshot).toEqual({
+      header,
       blocks: [],
-      selectedBlockId: null,
+      footer,
+      selection: null,
       savedSources: {},
     })
 
-    editor.blocks.value = createDemoStorefront().blocks
-    editor.selectedBlockId.value = 'hero-1'
+    editor.loadStorefront(createDemoStorefront())
     editor.restoreSnapshot(snapshot)
     expect(editor.blocks.value).toEqual([])
     expect(editor.selectedBlock.value).toBeUndefined()

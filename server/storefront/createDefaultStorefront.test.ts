@@ -50,6 +50,7 @@ describe('createDefaultStorefront', () => {
 
     expect(header).toMatchObject({
       hidden: false,
+      layout: 'split',
       showStoreName: true,
       showLogo: true,
       showCart: true,
@@ -57,6 +58,7 @@ describe('createDefaultStorefront', () => {
     })
     expect(footer).toMatchObject({
       hidden: false,
+      layout: 'split',
       showStoreName: true,
       description: 'Notebooks and stationery.',
       copyright: '© Paper Studio',

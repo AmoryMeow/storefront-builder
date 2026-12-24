@@ -2,8 +2,12 @@ import { computed, ref, toRaw } from 'vue'
 import type { ProductSource } from '#shared/types/product'
 import type {
   ProductListBlock,
+  Storefront,
   StorefrontBlock,
+  StorefrontFooter,
+  StorefrontHeader,
 } from '#shared/types/storefront'
+import type { LayerTarget } from '../types/layer'
 
 interface SavedSources {
   filtered?: Extract<ProductSource, { type: 'filtered' }>
@@ -11,18 +15,39 @@ interface SavedSources {
 }
 
 export interface EditorSnapshot {
+  header: StorefrontHeader | null
   blocks: StorefrontBlock[]
-  selectedBlockId: string | null
+  footer: StorefrontFooter | null
+  selection: LayerTarget | null
   savedSources: Record<string, SavedSources>
 }
 
 export function useEditorState() {
+  const header = ref<StorefrontHeader | null>(null)
   const blocks = ref<StorefrontBlock[]>([])
-  const selectedBlockId = ref<string | null>(null)
+  const footer = ref<StorefrontFooter | null>(null)
+  const selection = ref<LayerTarget | null>(null)
+  const selectedArea = computed(() =>
+    selection.value?.kind === 'block' ? null : (selection.value?.kind ?? null),
+  )
+  const selectedBlockId = computed({
+    get: () => (selection.value?.kind === 'block' ? selection.value.id : null),
+    set(id: string | null) {
+      selection.value = id === null ? null : { kind: 'block', id }
+    },
+  })
   const selectedBlock = computed(() =>
     blocks.value.find((block) => block.id === selectedBlockId.value),
   )
   const savedSources = new WeakMap<ProductListBlock, SavedSources>()
+
+  function loadStorefront(source: Storefront | null | undefined) {
+    const copy = structuredClone(toRaw(source))
+    header.value = copy?.header ?? null
+    blocks.value = copy?.blocks ?? []
+    footer.value = copy?.footer ?? null
+    selection.value = null
+  }
 
   function changeProductSource(type: ProductSource['type']) {
     const block = selectedBlock.value
@@ -60,16 +85,20 @@ export function useEditorState() {
     }
 
     return structuredClone({
+      header: toRaw(header.value),
       blocks: blocks.value.map((block) => toRaw(block)),
-      selectedBlockId: selectedBlockId.value,
+      footer: toRaw(footer.value),
+      selection: toRaw(selection.value),
       savedSources: sources,
     })
   }
 
   function restoreSnapshot(snapshot: EditorSnapshot) {
     const restored = structuredClone(toRaw(snapshot))
+    header.value = restored.header
     blocks.value = restored.blocks
-    selectedBlockId.value = restored.selectedBlockId
+    footer.value = restored.footer
+    selection.value = restored.selection
 
     for (const block of blocks.value) {
       if (block.kind !== 'product-list') continue
@@ -79,9 +108,14 @@ export function useEditorState() {
   }
 
   return {
+    header,
     blocks,
+    footer,
+    selection,
+    selectedArea,
     selectedBlockId,
     selectedBlock,
+    loadStorefront,
     changeProductSource,
     createSnapshot,
     restoreSnapshot,

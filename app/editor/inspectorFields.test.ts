@@ -8,7 +8,7 @@ import { useInspectorFields } from '../composables/useInspectorFields'
 
 function setup() {
   const editor = useEditorState()
-  editor.blocks.value = createDemoStorefront().blocks
+  editor.loadStorefront(createDemoStorefront())
   editor.selectedBlockId.value = 'hero-1'
   const history = useEditorHistory(editor)
   const fields = useInspectorFields(editor, history)
@@ -18,6 +18,43 @@ function setup() {
 }
 
 describe('inspector history', () => {
+  it('restores the header and footer layouts independently', () => {
+    const { editor, history, updateField } = setup()
+    const header = editor.header.value
+    const footer = editor.footer.value
+    assert(header && footer)
+
+    updateField(header, 'layout', 'centered')
+    updateField(footer, 'layout', 'centered')
+    history.undo()
+    expect(editor.header.value?.layout).toBe('centered')
+    expect(editor.footer.value?.layout).toBe('split')
+    history.undo()
+    expect(editor.header.value?.layout).toBe('split')
+    history.redo()
+    history.redo()
+    expect(editor.footer.value?.layout).toBe('centered')
+  })
+
+  it('groups typing in a navigation label separately from the footer copyright', () => {
+    const { editor, history, updateField } = setup()
+    const link = editor.header.value?.links[0]
+    const footer = editor.footer.value
+    assert(link && footer)
+    const initial = editor.createSnapshot()
+
+    updateField(link, 'label', 'Our')
+    updateField(link, 'label', 'Our coffee')
+    const renamed = editor.createSnapshot()
+    updateField(footer, 'copyright', '©')
+    updateField(footer, 'copyright', '© Morrow')
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(renamed)
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(initial)
+  })
+
   it('updates the preview immediately and undoes an ongoing text edit in one step', () => {
     const { editor, history, hero, updateField } = setup()
     updateField(hero, 'title', 'S')

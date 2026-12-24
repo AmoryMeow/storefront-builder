@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { Layers, Plus, Settings2, X } from '@lucide/vue'
-import { imagePositions, type StorefrontBlock } from '#shared/types/storefront'
-import { resolveSelectedBlockId } from '~/editor/resolveSelectedBlockId'
+import {
+  areaLayouts,
+  imagePositions,
+  type StorefrontBlock,
+} from '#shared/types/storefront'
 import type { Device } from '~/types/device'
+import { layerKey, type LayerTarget } from '~/types/layer'
 
 const panels = [
   { id: 'layers', title: 'Layers', icon: Layers },
@@ -15,25 +19,45 @@ type PanelId = (typeof panels)[number]['id']
 const device = ref<Device>('Desktop')
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
+const storeProfile = useCachedStoreProfile()
 const {
   data: categories,
   status: categoryStatus,
   refresh: loadCategories,
 } = useFetch('/api/categories', { immediate: false })
 const editor = useEditorState()
-const { blocks, selectedBlockId, selectedBlock } = editor
+const {
+  header,
+  blocks,
+  footer,
+  selection,
+  selectedArea,
+  selectedBlockId,
+  selectedBlock,
+} = editor
+const selectedKey = computed(() => selection.value && layerKey(selection.value))
+const areaSettings = computed(
+  () => selectedArea.value && editor[selectedArea.value].value,
+)
 const history = useEditorHistory(editor)
 const { canUndo, canRedo } = history
 const blockActions = useBlockActions(editor, history)
-const { updateField, changeProductSource, addFaqItem, removeFaqItem } =
-  useInspectorFields(editor, history)
+const {
+  updateField,
+  changeProductSource,
+  addFaqItem,
+  removeFaqItem,
+  addLink,
+  removeLink,
+  moveLink,
+} = useInspectorFields(editor, history)
 const showRemovalNotice = ref(false)
 const undoButton = useTemplateRef('undoButton')
 
 watchEffect((onCleanup) => {
   if (!showRemovalNotice.value) return
   const stop = watch(
-    blocks,
+    [header, blocks, footer],
     () => {
       showRemovalNotice.value = false
     },
@@ -43,19 +67,15 @@ watchEffect((onCleanup) => {
 })
 
 watch(
-  () => storefront.value?.blocks,
+  storefront,
   (source) => {
     history.reset()
-    blocks.value = structuredClone(source ?? [])
-    selectedBlockId.value = resolveSelectedBlockId(
-      blocks.value,
-      selectedBlockId.value,
-    )
+    editor.loadStorefront(source)
   },
   { immediate: true },
 )
 
-const buttonTargetBlocks = computed(() =>
+const targetBlocks = computed(() =>
   blocks.value.filter(
     (block) => !block.hidden && block.id !== selectedBlockId.value,
   ),
@@ -109,7 +129,7 @@ async function applyHistory(action: 'undo' | 'redo') {
   history[action]()
   await nextTick()
 
-  const id = selectedBlockId.value
+  const id = selectedKey.value
   if (id) {
     document.getElementById(`layer-${id}`)?.scrollIntoView({ block: 'nearest' })
     document
@@ -151,7 +171,7 @@ function dismissRemoval() {
 }
 
 function focusSelection() {
-  const id = selectedBlockId.value
+  const id = selectedKey.value
   const target = document.getElementById(id ? `layer-${id}` : 'layers-title')
   if (target?.getClientRects().length) target.focus()
   else document.getElementById('layers-toggle')?.focus()
@@ -166,10 +186,10 @@ async function revealSelection() {
   if (panel !== 'add') focusSelection()
 }
 
-function selectLayer(id: string) {
-  selectedBlockId.value = id
+function selectLayer(target: LayerTarget) {
+  selection.value = target
   closePanel()
-  return scrollToBlock(id)
+  return scrollToBlock(layerKey(target))
 }
 
 async function scrollToBlock(id: string) {
@@ -179,8 +199,9 @@ async function scrollToBlock(id: string) {
     ?.scrollIntoView({ block: 'start' })
 }
 
-function selectCanvasBlock(id: string) {
-  selectedBlockId.value = id
+function selectCanvasLayer(target: LayerTarget) {
+  selection.value = target
+  const id = layerKey(target)
   document.getElementById(`layer-${id}`)?.scrollIntoView({ block: 'nearest' })
 }
 
@@ -255,15 +276,107 @@ onMounted(() => {
         </div>
         <EditorLayers
           v-else-if="storefront"
+          :header="header"
+          :footer="footer"
+          :selected-area="selectedArea"
           :blocks="blocks"
           :selected-block-id="selectedBlockId"
           @add="insertBlock"
           @move="reorderBlock"
           @select="selectLayer"
+          @toggle-area="blockActions.toggleAreaVisibility"
           @toggle-visibility="blockActions.toggleVisibility"
         />
       </template>
       <EditorBlockPicker v-else-if="panel.id === 'add'" @add="insertBlock" />
+      <EditorInspector
+        v-else-if="selectedArea && areaSettings"
+        :key="selectedArea"
+        :kind="selectedArea"
+        :text-color="areaSettings.textColor"
+        :background-color="areaSettings.backgroundColor"
+        @update:text-color="updateField(areaSettings, 'textColor', $event)"
+        @update:background-color="
+          updateField(areaSettings, 'backgroundColor', $event)
+        "
+        @change="history.endGroup"
+      >
+        <EditorFieldGroup title="Brand">
+          <div>
+            <UiCheckboxField
+              label="Show store name"
+              :model-value="areaSettings.showStoreName"
+              @update:model-value="
+                updateField(areaSettings, 'showStoreName', $event ?? false)
+              "
+            />
+            <template v-if="selectedArea === 'header' && header">
+              <UiCheckboxField
+                label="Show logo"
+                :disabled="!storeProfile?.logoUrl"
+                :model-value="Boolean(storeProfile?.logoUrl) && header.showLogo"
+                @update:model-value="
+                  updateField(header, 'showLogo', $event ?? false)
+                "
+              />
+              <p v-if="!storeProfile?.logoUrl" class="hint">
+                Add a logo to your store profile to show it here.
+              </p>
+            </template>
+          </div>
+          <UiTextField
+            v-if="selectedArea === 'footer' && footer"
+            label="Description"
+            placeholder="Enter a store description"
+            :rows="3"
+            :max-length="400"
+            :model-value="footer.description"
+            @update:model-value="updateField(footer, 'description', $event)"
+          />
+        </EditorFieldGroup>
+        <EditorNavigationFields
+          :links="areaSettings.links"
+          :target-blocks="targetBlocks"
+          @edit="updateField"
+          @add="addLink(areaSettings.links)"
+          @remove="removeLink(areaSettings.links, $event)"
+          @move="moveLink(areaSettings.links, $event.id, $event.index)"
+        />
+        <EditorFieldGroup
+          v-if="selectedArea === 'header' && header"
+          title="Shopping cart"
+        >
+          <UiCheckboxField
+            label="Show shopping cart"
+            :model-value="header.showCart"
+            @update:model-value="
+              updateField(header, 'showCart', $event ?? false)
+            "
+          />
+        </EditorFieldGroup>
+        <EditorFieldGroup v-else-if="footer" title="Copyright">
+          <UiTextField
+            label="Copyright text"
+            placeholder="Enter copyright text"
+            :max-length="120"
+            :model-value="footer.copyright"
+            @update:model-value="updateField(footer, 'copyright', $event)"
+          />
+        </EditorFieldGroup>
+        <template #design>
+          <EditorFieldGroup title="Layout">
+            <UiSegmentedControl
+              v-slot="{ option }"
+              :model-value="areaSettings.layout"
+              :options="areaLayouts"
+              aria-label="Layout"
+              @update:model-value="updateField(areaSettings, 'layout', $event)"
+            >
+              {{ option === 'split' ? 'Split' : 'Centered' }}
+            </UiSegmentedControl>
+          </EditorFieldGroup>
+        </template>
+      </EditorInspector>
       <EditorInspector
         v-else-if="selectedBlock"
         :key="selectedBlock.id"
@@ -327,7 +440,7 @@ onMounted(() => {
               />
               <EditorButtonAction
                 :model-value="selectedBlock.buttonAction"
-                :target-blocks="buttonTargetBlocks"
+                :target-blocks="targetBlocks"
                 @update:model-value="
                   updateField(selectedBlock, 'buttonAction', $event)
                 "
@@ -495,7 +608,7 @@ onMounted(() => {
         </template>
       </EditorInspector>
       <p v-else-if="status === 'success'" class="message">
-        No visible blocks to edit.
+        Select a layer to edit its settings.
       </p>
     </aside>
 
@@ -503,10 +616,13 @@ onMounted(() => {
       class="workspace"
       :ready="status === 'success'"
       :device="device"
+      :header="header"
       :blocks="blocks"
+      :footer="footer"
+      :selected-area="selectedArea"
       :selected-block-id="selectedBlockId"
       :inert="activePanel !== null"
-      @select="selectCanvasBlock"
+      @select="selectCanvasLayer"
     />
 
     <div v-if="showRemovalNotice" class="notice" :inert="activePanel !== null">
@@ -628,10 +744,15 @@ h2 {
   border-right: 1px solid var(--color-border);
 }
 
-.message {
-  margin-top: 20px;
+.message,
+.hint {
   color: var(--color-text-muted);
   font-size: 13px;
+  line-height: 19px;
+}
+
+.message {
+  margin-top: 20px;
 }
 
 .retry {
