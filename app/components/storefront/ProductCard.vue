@@ -6,6 +6,7 @@ const props = defineProps<{
   product: Product
   currency: string
   showPrice: boolean
+  featured?: boolean
 }>()
 
 const failedImageUrl = ref<string | null>(null)
@@ -20,7 +21,7 @@ const priceFormat = computed(
 </script>
 
 <template>
-  <article>
+  <article :class="{ featured }">
     <div class="photo">
       <img
         v-if="product.imageUrl && product.imageUrl !== failedImageUrl"
@@ -35,17 +36,19 @@ const priceFormat = computed(
       </div>
       <span v-if="product.stock === 0" class="stock">Out of stock</span>
     </div>
-    <div class="details">
-      <h3>{{ product.name }}</h3>
-      <p v-if="showPrice" class="price">
-        <template v-if="product.discountPrice !== null">
-          <strong>{{ priceFormat.format(product.discountPrice) }}</strong>
-          <del>{{ priceFormat.format(product.price) }}</del>
-        </template>
-        <template v-else>{{ priceFormat.format(product.price) }}</template>
-      </p>
+    <div>
+      <div class="details">
+        <h3>{{ product.name }}</h3>
+        <p v-if="showPrice" class="price">
+          <template v-if="product.discountPrice !== null">
+            <strong>{{ priceFormat.format(product.discountPrice) }}</strong>
+            <del>{{ priceFormat.format(product.price) }}</del>
+          </template>
+          <template v-else>{{ priceFormat.format(product.price) }}</template>
+        </p>
+      </div>
+      <p class="description">{{ product.description }}</p>
     </div>
-    <p class="description">{{ product.description }}</p>
   </article>
 </template>
 
@@ -130,6 +133,36 @@ del {
   font-size: 13px;
   line-height: 1.5;
   opacity: 0.8;
+}
+
+.featured h3 {
+  font:
+    520 26px / 1.15 'Fraunces Variable',
+    Georgia,
+    serif;
+  letter-spacing: -1px;
+}
+
+.featured .price {
+  font-size: 17px;
+}
+
+.featured .description {
+  font-size: 14px;
+}
+
+@container (min-width: 400px) {
+  .featured .details {
+    margin: 18px 0 10px;
+  }
+
+  .featured h3 {
+    font-size: 32px;
+  }
+
+  .featured .description {
+    font-size: 16px;
+  }
 }
 
 @container (max-width: 200px) {

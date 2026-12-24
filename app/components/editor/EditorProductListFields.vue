@@ -31,7 +31,7 @@ const sortLabels = {
   'name-asc': 'Name, A to Z',
   'name-desc': 'Name, Z to A',
 } satisfies Record<ProductSort, string>
-const layoutOptions: ProductListBlock['layout'][] = ['grid', 'carousel']
+const layoutOptions = ['grid', 'carousel', 'editorial'] as const
 const columnOptions = [2, 3, 4] as const
 const sourceLabelId = useId()
 const limitId = useId()
@@ -92,7 +92,7 @@ function updateProductLimit(event: Event) {
       :aria-labelledby="layoutLabelId"
     />
   </div>
-  <div class="field">
+  <div v-if="layout !== 'editorial'" class="field">
     <span :id="columnsLabelId">Products per row</span>
     <UiSegmentedControl
       v-model="productsPerRow"
@@ -111,7 +111,8 @@ function updateProductLimit(event: Event) {
   font-weight: 550;
 }
 
-.source-options {
+.source-options,
+.layout-options {
   --segment-padding: 6px;
   grid-auto-columns: auto;
 }

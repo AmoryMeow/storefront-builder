@@ -137,7 +137,7 @@ function retry() {
       :id="trackId"
       ref="track"
       class="cards"
-      :class="{ carousel: isCarousel, measured: trackWidth > 0 }"
+      :class="[block.layout, { measured: isCarousel && trackWidth > 0 }]"
       :style="{ '--track-width': `${trackWidth}px` }"
       :role="isCarousel ? 'region' : undefined"
       :aria-label="isCarousel ? block.title || 'Products' : undefined"
@@ -147,9 +147,10 @@ function retry() {
       @keydown.right.self.prevent="move(1)"
     >
       <StorefrontProductCard
-        v-for="product in products"
+        v-for="(product, index) in products"
         :key="product.id"
         :product="product"
+        :featured="block.layout === 'editorial' && index === 0"
         :currency="store.data.value.currency"
         :show-price="block.showPrices"
       />
@@ -208,6 +209,56 @@ h2 {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 28px var(--gap);
+}
+
+.editorial {
+  --columns: 2;
+  align-items: start;
+}
+
+.editorial > article:first-child {
+  grid-column: span 2;
+}
+
+@container (width > 640px) {
+  .editorial {
+    --columns: 3;
+    --feature-offset: 32px;
+  }
+
+  .editorial > article:first-child:nth-last-child(n + 3) {
+    grid-row: span 2;
+    margin-inline-end: calc(-1 * var(--feature-offset));
+  }
+
+  .editorial > article:nth-child(2):not(:last-child),
+  .editorial > article:nth-child(3) {
+    margin-inline-start: var(--feature-offset);
+  }
+
+  .editorial > article:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 28px;
+  }
+}
+
+@container (min-width: 800px) {
+  .editorial {
+    --feature-offset: 24px;
+  }
+}
+
+@container (max-width: 640px) {
+  .editorial > article:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: 12px;
+  }
 }
 
 .carousel:not(.measured) {
