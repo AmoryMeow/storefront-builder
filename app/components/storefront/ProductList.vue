@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import type { ProductListBlock } from '#shared/types/storefront'
+import { hasProductCardText } from '#shared/utils/productCardSettings'
 import { selectProducts } from '#shared/utils/selectProducts'
 import { sortProducts } from '#shared/utils/sortProducts'
 
@@ -26,6 +27,7 @@ const products = computed(() => {
     : sortedProducts.value.slice(0, limit)
 })
 
+const hasText = computed(() => hasProductCardText(props.block.card))
 const isCarousel = computed(() => props.block.layout === 'carousel')
 const track = useTemplateRef('track')
 const trackId = useId()
@@ -133,11 +135,18 @@ function retry() {
     </div>
     <p v-else-if="!products.length">No products in this selection.</p>
     <div
-      v-else-if="store.data.value"
+      v-else-if="store.data.value && (block.card.showImage || hasText)"
       :id="trackId"
       ref="track"
       class="cards"
-      :class="[block.layout, { measured: isCarousel && trackWidth > 0 }]"
+      :class="[
+        block.layout,
+        {
+          measured: isCarousel && trackWidth > 0,
+          illustrated: block.card.showImage,
+          'with-text': hasText,
+        },
+      ]"
       :style="{ '--track-width': `${trackWidth}px` }"
       :role="isCarousel ? 'region' : undefined"
       :aria-label="isCarousel ? block.title || 'Products' : undefined"
@@ -152,7 +161,7 @@ function retry() {
         :product="product"
         :featured="block.layout === 'editorial' && index === 0"
         :currency="store.data.value.currency"
-        :show-price="block.showPrices"
+        :settings="block.card"
       />
     </div>
   </section>
@@ -226,18 +235,21 @@ h2 {
     --feature-offset: 32px;
   }
 
-  .editorial > article:first-child:nth-last-child(n + 3) {
+  .editorial.illustrated > article:first-child:nth-last-child(n + 3) {
     grid-row: span 2;
     margin-inline-end: calc(-1 * var(--feature-offset));
   }
 
-  .editorial > article:nth-child(2):not(:last-child),
-  .editorial > article:nth-child(3) {
+  .editorial.illustrated > article:nth-child(2):not(:last-child),
+  .editorial.illustrated > article:nth-child(3) {
     margin-inline-start: var(--feature-offset);
   }
 
   .editorial > article:only-child {
     grid-column: 1 / -1;
+  }
+
+  .editorial.illustrated.with-text > article:only-child {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
@@ -254,6 +266,9 @@ h2 {
 @container (max-width: 640px) {
   .editorial > article:last-child:nth-child(even) {
     grid-column: 1 / -1;
+  }
+
+  .editorial.illustrated.with-text > article:last-child:nth-child(even) {
     display: grid;
     grid-template-columns: 2fr 3fr;
     align-items: center;

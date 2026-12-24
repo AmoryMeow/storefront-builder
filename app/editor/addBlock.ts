@@ -1,4 +1,5 @@
 import type { StorefrontBlock } from '#shared/types/storefront'
+import { createProductCardSettings } from '../../shared/utils/productCardSettings'
 
 function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
   const id = crypto.randomUUID()
@@ -34,7 +35,7 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         productLimit: null,
         layout: 'grid',
         productsPerRow: 3,
-        showPrices: true,
+        card: createProductCardSettings(),
         textColor: '#281c15',
         backgroundColor: '#fffdf8',
       }

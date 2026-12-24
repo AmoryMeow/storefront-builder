@@ -38,7 +38,15 @@ describe('addBlock', () => {
       layout: 'grid',
       productsPerRow: 3,
       productLimit: null,
-      showPrices: true,
+      card: {
+        showImage: true,
+        showName: true,
+        showCategory: false,
+        showDescription: true,
+        showPrice: true,
+        showOriginalPrice: true,
+        stockStatus: 'out-of-stock',
+      },
     })
   })
 
@@ -60,5 +68,6 @@ describe('addBlock', () => {
     assert(first?.kind === 'product-list' && second?.kind === 'product-list')
     expect(secondId).not.toBe(firstId)
     expect(second.source).not.toBe(first.source)
+    expect(second.card).not.toBe(first.card)
   })
 })

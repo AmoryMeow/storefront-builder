@@ -1,8 +1,11 @@
 import type { Product } from '#shared/types/product'
-import type { categories } from './categories'
+import { categories } from './categories'
 import { store } from './store'
 
-type CatalogItem = Omit<Product, 'storeId' | 'categoryId' | 'imageUrl'> & {
+type CatalogItem = Omit<
+  Product,
+  'storeId' | 'categoryId' | 'categoryName' | 'imageUrl'
+> & {
   categoryId: (typeof categories)[number]['id']
 }
 
@@ -173,6 +176,9 @@ const catalog: CatalogItem[] = [
 
 export const products: Product[] = catalog.map((item) => ({
   ...item,
+  categoryName:
+    categories.find((category) => category.id === item.categoryId)?.name ??
+    null,
   storeId: store.id,
   imageUrl: `/images/products/${item.id}.webp`,
 }))

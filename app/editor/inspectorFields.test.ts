@@ -159,15 +159,38 @@ describe('inspector history', () => {
     expect(editor.selectedBlock.value?.title).toBe('Winter Blend')
   })
 
+  it('keeps card settings local to each list through undo and redo', () => {
+    const { editor, history, updateField } = setup()
+    const [, coffee, other] = editor.blocks.value
+    assert(coffee?.kind === 'product-list' && other?.kind === 'product-list')
+    const initial = editor.createSnapshot()
+    updateField(coffee, 'card', {
+      ...coffee.card,
+      showImage: false,
+      showCategory: true,
+      stockStatus: 'always',
+    })
+    expect(other.card).toMatchObject({
+      showImage: true,
+      showCategory: false,
+      stockStatus: 'out-of-stock',
+    })
+    const changed = editor.createSnapshot()
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(initial)
+    history.redo()
+    expect(editor.createSnapshot()).toEqual(changed)
+  })
+
   it('records toggles, source switches and manual order as individual steps', () => {
     const { editor, history, updateField, changeProductSource } = setup()
     editor.selectedBlockId.value = 'products-coffee'
     const list = editor.selectedBlock.value
     assert(list?.kind === 'product-list')
     const snapshots = [editor.createSnapshot()]
-    updateField(list, 'showPrices', false)
+    updateField(list, 'card', { ...list.card, showPrice: false })
     snapshots.push(editor.createSnapshot())
-    updateField(list, 'showPrices', true)
+    updateField(list, 'card', { ...list.card, showPrice: true })
     snapshots.push(editor.createSnapshot())
     changeProductSource('manual')
     assert(list.source.type === 'manual')

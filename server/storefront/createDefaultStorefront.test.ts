@@ -30,6 +30,11 @@ describe('createDefaultStorefront', () => {
         sortBy: 'default',
         productLimit: null,
         layout: 'grid',
+        card: {
+          showCategory: false,
+          showPrice: true,
+          stockStatus: 'out-of-stock',
+        },
       },
     ])
     expect(storefront).not.toHaveProperty('id')

@@ -35,6 +35,16 @@ export interface HeroBlock extends BaseBlock {
   overlayOpacityPercent: number
 }
 
+export interface ProductCardSettings {
+  showImage: boolean
+  showName: boolean
+  showCategory: boolean
+  showDescription: boolean
+  showPrice: boolean
+  showOriginalPrice: boolean
+  stockStatus: 'hidden' | 'out-of-stock' | 'always'
+}
+
 export interface ProductListBlock extends BaseBlock {
   kind: 'product-list'
   source: ProductSource
@@ -42,7 +52,7 @@ export interface ProductListBlock extends BaseBlock {
   productLimit: number | null
   layout: 'grid' | 'carousel' | 'editorial'
   productsPerRow: 2 | 3 | 4
-  showPrices: boolean
+  card: ProductCardSettings
 }
 
 export type StorefrontBlock = HeroBlock | ProductListBlock

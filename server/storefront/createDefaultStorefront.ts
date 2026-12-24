@@ -1,5 +1,6 @@
 import type { Store } from '#shared/types/store'
 import type { Storefront } from '#shared/types/storefront'
+import { createProductCardSettings } from '../../shared/utils/productCardSettings'
 
 export function createDefaultStorefront(store: Store): Storefront {
   return {
@@ -33,7 +34,7 @@ export function createDefaultStorefront(store: Store): Storefront {
         productLimit: null,
         layout: 'grid',
         productsPerRow: 3,
-        showPrices: true,
+        card: createProductCardSettings(),
         textColor: '#111827',
         backgroundColor: '#ffffff',
       },

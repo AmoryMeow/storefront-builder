@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { ProductSort, ProductSource } from '#shared/types/product'
+import type { ProductCardSettings } from '#shared/types/storefront'
+import { hasProductCardText } from '#shared/utils/productCardSettings'
 
 const heading = defineModel<string>('heading', { required: true })
 const sourceType = defineModel<ProductSource['type']>('sourceType', {
@@ -9,7 +11,28 @@ const sortBy = defineModel<ProductSort>('sortBy', { required: true })
 const productLimit = defineModel<number | null>('productLimit', {
   required: true,
 })
-const showPrices = defineModel<boolean>('showPrices', { required: true })
+const card = defineModel<ProductCardSettings>('card', { required: true })
+
+const cardLabels = {
+  showImage: 'Show image',
+  showName: 'Show product name',
+  showCategory: 'Show category',
+  showDescription: 'Show description',
+  showPrice: 'Show prices',
+  showOriginalPrice: 'Show original price on sale',
+} satisfies Record<Exclude<keyof ProductCardSettings, 'stockStatus'>, string>
+const stockLabels = {
+  hidden: 'Hidden',
+  'out-of-stock': 'Out of stock only',
+  always: 'Always',
+} satisfies Record<ProductCardSettings['stockStatus'], string>
+
+const stockStatus = computed({
+  get: () => card.value.stockStatus,
+  set: (value) => {
+    card.value = { ...card.value, stockStatus: value }
+  },
+})
 
 const sourceOptions = ['all', 'filtered', 'manual'] as const
 const sourceLabels = {
@@ -87,7 +110,31 @@ function updateProductLimit(event: Event) {
     </div>
   </EditorFieldGroup>
   <EditorFieldGroup title="Product card">
-    <UiCheckboxField v-model="showPrices" label="Show prices" />
+    <div>
+      <template v-for="(label, field) in cardLabels" :key="field">
+        <UiCheckboxField
+          v-if="field !== 'showOriginalPrice' || card.showPrice"
+          :label="label"
+          :model-value="card[field]"
+          @update:model-value="card = { ...card, [field]: $event }"
+        />
+      </template>
+    </div>
+    <p v-if="!card.showImage && !hasProductCardText(card)" role="status">
+      Show an image or text to display product cards.
+    </p>
+    <label v-else class="field">
+      Stock status
+      <select v-model="stockStatus">
+        <option
+          v-for="(label, value) in stockLabels"
+          :key="value"
+          :value="value"
+        >
+          {{ label }}
+        </option>
+      </select>
+    </label>
   </EditorFieldGroup>
 </template>
 
@@ -102,6 +149,11 @@ function updateProductLimit(event: Event) {
 .source-options {
   --segment-padding: 6px;
   grid-auto-columns: auto;
+}
+
+p {
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 select,

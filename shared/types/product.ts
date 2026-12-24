@@ -7,6 +7,7 @@ export interface Product {
   id: string
   storeId: string
   categoryId: string
+  categoryName: string | null
   name: string
   description: string
   imageUrl: string | null

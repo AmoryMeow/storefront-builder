@@ -1,4 +1,5 @@
 import type { SavedStorefront } from '#shared/types/storefront'
+import { createProductCardSettings } from '../../shared/utils/productCardSettings'
 import type { StorefrontVersions } from '../storefront/getEditorStorefront'
 import { store } from './store'
 
@@ -40,7 +41,7 @@ export function createDemoStorefront(): SavedStorefront {
         productLimit: null,
         layout: 'grid',
         productsPerRow: 3,
-        showPrices: true,
+        card: createProductCardSettings(),
         textColor: '#281c15',
         backgroundColor: '#fffdf8',
       },
@@ -57,7 +58,7 @@ export function createDemoStorefront(): SavedStorefront {
         productLimit: null,
         layout: 'carousel',
         productsPerRow: 3,
-        showPrices: true,
+        card: createProductCardSettings(),
         textColor: '#281c15',
         backgroundColor: '#fffdf8',
       },

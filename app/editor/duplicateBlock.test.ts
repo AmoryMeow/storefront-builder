@@ -20,7 +20,7 @@ describe('duplicateBlock', () => {
     expect(blocks[1]).toEqual({ ...blocks[0], id: second })
   })
 
-  it('keeps category filters independent when copying the last block', () => {
+  it('keeps filters and card settings independent when copying the last block', () => {
     const blocks = reactive(createDemoStorefront().blocks)
     const id = duplicateBlock(blocks, 'products-essentials')
     const copy = blocks.at(-1)
@@ -35,6 +35,8 @@ describe('duplicateBlock', () => {
       throw new Error('Expected two filtered lists')
 
     copy.source.categories?.ids.push('mugs')
+    copy.card.showDescription = false
+    expect(original.card.showDescription).toBe(true)
     expect(copy.source.categories?.ids).toEqual(['coffee', 'mugs'])
     expect(original.source.categories?.ids).toEqual(['coffee'])
   })

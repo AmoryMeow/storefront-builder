@@ -315,14 +315,14 @@ onMounted(() => {
           :heading="selectedBlock.title"
           :sort-by="selectedBlock.sortBy"
           :product-limit="selectedBlock.productLimit"
-          :show-prices="selectedBlock.showPrices"
+          :card="selectedBlock.card"
           :source-type="selectedBlock.source.type"
           @update:heading="updateField(selectedBlock, 'title', $event)"
           @update:sort-by="updateField(selectedBlock, 'sortBy', $event)"
           @update:product-limit="
             updateField(selectedBlock, 'productLimit', $event)
           "
-          @update:show-prices="updateField(selectedBlock, 'showPrices', $event)"
+          @update:card="updateField(selectedBlock, 'card', $event)"
           @update:source-type="changeProductSource"
         >
           <template v-if="selectedBlock.source.type === 'filtered'">
