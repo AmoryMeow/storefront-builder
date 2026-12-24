@@ -5,6 +5,21 @@ import { createProductCardSettings } from '../../shared/utils/productCardSetting
 export function createDefaultStorefront(store: Store): Storefront {
   return {
     storeId: store.id,
+    header: {
+      hidden: false,
+      showStoreName: true,
+      showLogo: true,
+      showCart: true,
+      links: [
+        {
+          id: 'header-catalog',
+          label: 'All products',
+          action: { type: 'view-catalog' },
+        },
+      ],
+      textColor: '#111827',
+      backgroundColor: '#ffffff',
+    },
     blocks: [
       {
         id: 'hero',
@@ -39,5 +54,14 @@ export function createDefaultStorefront(store: Store): Storefront {
         backgroundColor: '#ffffff',
       },
     ],
+    footer: {
+      hidden: false,
+      showStoreName: true,
+      description: store.description,
+      copyright: `© ${store.name}`,
+      links: [],
+      textColor: '#ffffff',
+      backgroundColor: '#172554',
+    },
   }
 }

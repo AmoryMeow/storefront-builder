@@ -16,10 +16,11 @@ export const eyebrowIconOptions = [
   'leaf',
 ] as const
 
+export type NavigationAction =
+  { type: 'view-catalog' } | { type: 'scroll-to-block'; blockId: string | null }
+
 export type ButtonAction =
-  | { type: 'view-catalog' }
-  | { type: 'add-to-cart'; productId: string | null }
-  | { type: 'scroll-to-block'; blockId: string | null }
+  NavigationAction | { type: 'add-to-cart'; productId: string | null }
 
 export interface TextLayout {
   textAlign: 'left' | 'center' | 'right'
@@ -104,9 +105,35 @@ export type StorefrontBlock =
   | QuoteBlock
   | FaqBlock
 
+export interface NavigationLink {
+  id: string
+  label: string
+  action: NavigationAction
+}
+
+interface StorefrontArea {
+  hidden: boolean
+  showStoreName: boolean
+  links: NavigationLink[]
+  textColor: string
+  backgroundColor: string
+}
+
+export interface StorefrontHeader extends StorefrontArea {
+  showLogo: boolean
+  showCart: boolean
+}
+
+export interface StorefrontFooter extends StorefrontArea {
+  description: string
+  copyright: string
+}
+
 export interface Storefront {
   storeId: string
+  header: StorefrontHeader
   blocks: StorefrontBlock[]
+  footer: StorefrontFooter
 }
 
 export interface SavedStorefront extends Storefront {

@@ -8,6 +8,31 @@ export function createDemoStorefront(): SavedStorefront {
     id: 'storefront-1',
     storeId: store.id,
     updatedAt: '2026-12-01T10:00:00Z',
+    header: {
+      hidden: false,
+      showStoreName: true,
+      showLogo: true,
+      showCart: true,
+      links: [
+        {
+          id: 'header-coffee',
+          label: 'Coffee',
+          action: { type: 'scroll-to-block', blockId: 'products-coffee' },
+        },
+        {
+          id: 'header-essentials',
+          label: 'Beyond coffee',
+          action: { type: 'scroll-to-block', blockId: 'products-essentials' },
+        },
+        {
+          id: 'header-catalog',
+          label: 'All products',
+          action: { type: 'view-catalog' },
+        },
+      ],
+      textColor: '#281c15',
+      backgroundColor: '#fffdf8',
+    },
     blocks: [
       {
         id: 'hero-1',
@@ -63,6 +88,21 @@ export function createDemoStorefront(): SavedStorefront {
         backgroundColor: '#fffdf8',
       },
     ],
+    footer: {
+      hidden: false,
+      showStoreName: true,
+      description: store.description,
+      copyright: '© 2026 Morrow Coffee Roasters',
+      links: [
+        {
+          id: 'footer-catalog',
+          label: 'All products',
+          action: { type: 'view-catalog' },
+        },
+      ],
+      textColor: '#fff9ed',
+      backgroundColor: '#281c15',
+    },
   }
 }
 

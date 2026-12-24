@@ -41,7 +41,29 @@ describe('createDefaultStorefront', () => {
     expect(storefront).not.toHaveProperty('updatedAt')
   })
 
-  it('creates independent blocks on each call', () => {
+  it('provides catalog navigation and a footer for the supplied store', () => {
+    const { header, footer } = createDefaultStorefront({
+      ...store,
+      name: 'Paper Studio',
+      description: 'Notebooks and stationery.',
+    })
+
+    expect(header).toMatchObject({
+      hidden: false,
+      showStoreName: true,
+      showLogo: true,
+      showCart: true,
+      links: [{ label: 'All products', action: { type: 'view-catalog' } }],
+    })
+    expect(footer).toMatchObject({
+      hidden: false,
+      showStoreName: true,
+      description: 'Notebooks and stationery.',
+      copyright: '© Paper Studio',
+    })
+  })
+
+  it('creates independent areas and blocks on each call', () => {
     const first = createDefaultStorefront(store)
     const second = createDefaultStorefront(store)
 
@@ -49,7 +71,11 @@ describe('createDefaultStorefront', () => {
       block.title = 'Edited'
     }
     first.blocks.pop()
+    first.header.links.pop()
+    first.footer.hidden = true
 
+    expect(second.header.links).toHaveLength(1)
+    expect(second.footer.hidden).toBe(false)
     expect(second.blocks.map((block) => block.title)).toEqual([
       store.name,
       'All products',
