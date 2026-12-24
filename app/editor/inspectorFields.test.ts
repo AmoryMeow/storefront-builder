@@ -72,6 +72,29 @@ describe('inspector history', () => {
     expect(editor.createSnapshot()).toEqual(original)
   })
 
+  it('undoes typing the author in one step without reverting the quote', () => {
+    const { editor, history, updateField } = setup()
+    useBlockActions(editor, history).insert('quote')
+    const quote = editor.selectedBlock.value
+    assert(quote?.kind === 'quote')
+    const original = editor.createSnapshot()
+
+    updateField(quote, 'title', 'My favourite roast.')
+    const edited = editor.createSnapshot()
+    updateField(quote, 'author', 'Ana')
+    updateField(quote, 'author', 'Ana, Novi Sad')
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(edited)
+    history.redo()
+    expect(editor.selectedBlock.value).toMatchObject({
+      author: 'Ana, Novi Sad',
+    })
+    history.undo()
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(original)
+  })
+
   it('keeps eyebrow text and icon changes independent in history', () => {
     const { editor, history, hero, updateField } = setup()
     updateField(hero, 'eyebrowIcon', 'coffee')

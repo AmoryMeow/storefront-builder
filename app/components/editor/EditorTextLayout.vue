@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { TextAlignStart, TextAlignCenter, TextAlignEnd } from '@lucide/vue'
-import type { TextContent } from '#shared/types/storefront'
+import type { TextLayout } from '#shared/types/storefront'
 
-const textAlign = defineModel<TextContent['textAlign']>('textAlign', {
+defineProps<{
+  sizeLabel: string
+}>()
+
+const textAlign = defineModel<TextLayout['textAlign']>('textAlign', {
   required: true,
 })
 const headingScalePercent = defineModel<number>('headingScalePercent', {
@@ -40,7 +44,7 @@ const labelId = useId()
     </div>
     <UiPercentSlider
       v-model="headingScalePercent"
-      label="Heading size"
+      :label="sizeLabel"
       :min="65"
       :max="140"
     />

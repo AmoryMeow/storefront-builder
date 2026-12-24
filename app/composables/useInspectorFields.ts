@@ -4,6 +4,7 @@ import type { useEditorState } from './useEditorState'
 
 const groupedFields = new Set([
   'title',
+  'author',
   'eyebrow',
   'description',
   'buttonLabel',

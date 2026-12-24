@@ -4,6 +4,7 @@ import {
   Megaphone,
   PanelLeft,
   TextAlignStart,
+  TextQuote,
   type LucideIcon,
 } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
@@ -14,4 +15,5 @@ export const blockTypes = {
   'product-list': { icon: LayoutGrid, label: 'Product list' },
   announcement: { icon: Megaphone, label: 'Announcement' },
   story: { icon: TextAlignStart, label: 'Our story' },
+  quote: { icon: TextQuote, label: 'Quote' },
 } satisfies Record<StorefrontBlock['kind'], { icon: LucideIcon; label: string }>

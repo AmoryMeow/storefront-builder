@@ -408,9 +408,32 @@ onMounted(() => {
             @update:model-value="updateField(selectedBlock, 'title', $event)"
           />
         </EditorFieldGroup>
+        <EditorFieldGroup
+          v-else-if="selectedBlock.kind === 'quote'"
+          title="Text"
+        >
+          <UiTextField
+            :model-value="selectedBlock.title"
+            label="Quote"
+            placeholder="Enter a quote"
+            :rows="3"
+            :max-length="90"
+            @update:model-value="updateField(selectedBlock, 'title', $event)"
+          />
+          <UiTextField
+            :model-value="selectedBlock.author"
+            label="Author"
+            placeholder="Name and location"
+            :max-length="90"
+            @update:model-value="updateField(selectedBlock, 'author', $event)"
+          />
+        </EditorFieldGroup>
         <template #design>
           <EditorTextLayout
             v-if="'textAlign' in selectedBlock"
+            :size-label="
+              selectedBlock.kind === 'quote' ? 'Quote size' : 'Heading size'
+            "
             :text-align="selectedBlock.textAlign"
             :heading-scale-percent="selectedBlock.headingScalePercent"
             @update:text-align="updateField(selectedBlock, 'textAlign', $event)"

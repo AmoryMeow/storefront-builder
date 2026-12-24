@@ -73,6 +73,21 @@ describe('addBlock', () => {
     expect(story).not.toHaveProperty('buttonAction')
   })
 
+  it('inserts a centered quote with a separate author', () => {
+    const { blocks } = createDemoStorefront()
+    const id = addBlock(blocks, 'quote', 'hero-1')
+
+    expect(blocks[1]).toMatchObject({
+      id,
+      kind: 'quote',
+      hidden: false,
+      title: 'The best part of my morning.',
+      author: 'Mila, Belgrade',
+      textAlign: 'center',
+      headingScalePercent: 100,
+    })
+  })
+
   it('inserts an unfiltered grid after the selected block', () => {
     const { blocks } = createDemoStorefront()
     const id = addBlock(blocks, 'product-list', 'products-coffee')

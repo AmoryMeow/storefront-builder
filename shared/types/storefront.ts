@@ -21,16 +21,24 @@ export type ButtonAction =
   | { type: 'add-to-cart'; productId: string | null }
   | { type: 'scroll-to-block'; blockId: string | null }
 
-export interface TextContent extends BaseBlock {
-  eyebrow: string
-  eyebrowIcon: (typeof eyebrowIconOptions)[number]
-  description: string
+export interface TextLayout {
   textAlign: 'left' | 'center' | 'right'
   headingScalePercent: number
 }
 
+export interface TextContent extends BaseBlock, TextLayout {
+  eyebrow: string
+  eyebrowIcon: (typeof eyebrowIconOptions)[number]
+  description: string
+}
+
 export interface StoryBlock extends TextContent {
   kind: 'story'
+}
+
+export interface QuoteBlock extends BaseBlock, TextLayout {
+  kind: 'quote'
+  author: string
 }
 
 export interface ImageTextContent extends TextContent {
@@ -82,6 +90,7 @@ export type StorefrontBlock =
   | ProductListBlock
   | AnnouncementBlock
   | StoryBlock
+  | QuoteBlock
 
 export interface Storefront {
   storeId: string

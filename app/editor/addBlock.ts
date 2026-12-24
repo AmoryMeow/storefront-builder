@@ -68,6 +68,18 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         textColor: '#33271e',
         backgroundColor: '#eee9dd',
       }
+    case 'quote':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'The best part of my morning.',
+        author: 'Mila, Belgrade',
+        textAlign: 'center',
+        headingScalePercent: 100,
+        textColor: '#33271e',
+        backgroundColor: '#ebeedf',
+      }
     case 'product-list':
       return {
         id,
