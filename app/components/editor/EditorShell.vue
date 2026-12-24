@@ -23,6 +23,7 @@ const {
 const editor = useEditorState()
 const { blocks, selectedBlockId, selectedBlock } = editor
 const history = useEditorHistory(editor)
+const { canUndo, canRedo } = history
 const blockActions = useBlockActions(editor, history)
 const { updateField, changeProductSource } = useInspectorFields(editor, history)
 const showRemovalNotice = ref(false)
@@ -93,10 +94,48 @@ async function removeSelectedBlock() {
   undoButton.value?.focus()
 }
 
-function undoRemoval() {
-  if (!showRemovalNotice.value) return
-  history.undo()
-  revealSelection()
+async function applyHistory(action: 'undo' | 'redo') {
+  const available = action === 'undo' ? canUndo : canRedo
+  if (!available.value) return
+
+  const focused = document.activeElement
+  history[action]()
+  await nextTick()
+
+  const id = selectedBlockId.value
+  if (id) {
+    document.getElementById(`layer-${id}`)?.scrollIntoView({ block: 'nearest' })
+    document
+      .getElementById(`canvas-block-${id}`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }
+  const disabledInPanel =
+    focused?.closest('aside') && focused.matches(':disabled')
+  if (focused && (!focused.isConnected || disabledInPanel)) focusSelection()
+}
+
+function isTextInput(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement)
+    return true
+  return (
+    target instanceof HTMLInputElement &&
+    ['text', 'search', 'number'].includes(target.type)
+  )
+}
+
+function handleHistoryShortcut(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || event.altKey) return
+  if (!event.ctrlKey && !event.metaKey) return
+  if (isTextInput(event.target)) return
+
+  const isZ = /^[a-z]$/i.test(event.key)
+    ? event.key.toLowerCase() === 'z'
+    : event.code === 'KeyZ'
+  if (!isZ) return
+
+  event.preventDefault()
+  applyHistory(event.shiftKey ? 'redo' : 'undo')
 }
 
 function dismissRemoval() {
@@ -159,13 +198,24 @@ onMounted(() => {
   }
 
   narrowScreen.addEventListener('change', resetPanel)
-  onBeforeUnmount(() => narrowScreen.removeEventListener('change', resetPanel))
+  window.addEventListener('keydown', handleHistoryShortcut)
+  onBeforeUnmount(() => {
+    narrowScreen.removeEventListener('change', resetPanel)
+    window.removeEventListener('keydown', handleHistoryShortcut)
+  })
 })
 </script>
 
 <template>
   <div class="editor" @keydown.esc="closePanel">
-    <EditorToolbar v-model:device="device" class="toolbar" />
+    <EditorToolbar
+      v-model:device="device"
+      class="toolbar"
+      :can-undo="canUndo"
+      :can-redo="canRedo"
+      @undo="applyHistory('undo')"
+      @redo="applyHistory('redo')"
+    />
 
     <aside
       v-for="panel in panels"
@@ -335,7 +385,14 @@ onMounted(() => {
 
     <div v-if="showRemovalNotice" class="notice" :inert="activePanel !== null">
       <span role="status">Block removed</span>
-      <button ref="undoButton" type="button" @click="undoRemoval">Undo</button>
+      <button
+        ref="undoButton"
+        type="button"
+        aria-label="Undo removal"
+        @click="applyHistory('undo')"
+      >
+        Undo
+      </button>
       <button type="button" aria-label="Dismiss" @click="dismissRemoval">
         <X :size="16" aria-hidden="true" />
       </button>
