@@ -187,6 +187,16 @@ onMounted(() => {
             <p v-else-if="categoryStatus === 'success'">
               No categories available.
             </p>
+            <div>
+              <UiCheckboxField
+                v-model="selectedBlock.source.inStockOnly"
+                label="In stock only"
+              />
+              <UiCheckboxField
+                v-model="selectedBlock.source.onSaleOnly"
+                label="On sale only"
+              />
+            </div>
           </template>
         </EditorProductListFields>
         <template v-if="selectedBlock.kind === 'hero'" #design>
