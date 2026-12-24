@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Sun } from '@lucide/vue'
 import type { HeroBlock } from '#shared/types/storefront'
+import { eyebrowIcons } from '~/data/eyebrowIcons'
 
 defineProps<{
   block: HeroBlock
@@ -27,8 +27,13 @@ defineProps<{
       class="content"
       :style="{ textAlign: block.textAlign, justifyItems: block.textAlign }"
     >
-      <p v-if="block.eyebrow" class="eyebrow">
-        <Sun :size="16" aria-hidden="true" />
+      <p v-if="block.eyebrow.trim()" class="eyebrow">
+        <component
+          :is="eyebrowIcons[block.eyebrowIcon]"
+          v-if="block.eyebrowIcon !== 'none'"
+          :size="16"
+          aria-hidden="true"
+        />
         {{ block.eyebrow }}
       </p>
       <h2 v-if="block.title">{{ block.title }}</h2>
@@ -87,6 +92,10 @@ img {
   letter-spacing: 1.6px;
   font-weight: 610;
   text-transform: uppercase;
+}
+
+.eyebrow svg {
+  flex-shrink: 0;
 }
 
 h2 {

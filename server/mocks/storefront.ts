@@ -14,6 +14,7 @@ export function createDemoStorefront(): SavedStorefront {
         hidden: false,
         title: 'Winter Blend',
         eyebrow: 'Limited edition',
+        eyebrowIcon: 'sun',
         description:
           'Dark chocolate, candied orange and a hint of warming spice.',
         buttonLabel: 'Shop the blend',

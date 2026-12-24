@@ -11,6 +11,7 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         hidden: false,
         title: 'Welcome to our store',
         eyebrow: '',
+        eyebrowIcon: 'none',
         description: '',
         buttonLabel: '',
         targetProductId: null,

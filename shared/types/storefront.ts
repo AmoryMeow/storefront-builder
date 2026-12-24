@@ -8,9 +8,18 @@ interface BaseBlock {
   backgroundColor: string
 }
 
+export const eyebrowIconOptions = [
+  'none',
+  'sun',
+  'sparkles',
+  'coffee',
+  'leaf',
+] as const
+
 export interface HeroBlock extends BaseBlock {
   kind: 'hero'
   eyebrow: string
+  eyebrowIcon: (typeof eyebrowIconOptions)[number]
   description: string
   buttonLabel: string
   targetProductId: string | null

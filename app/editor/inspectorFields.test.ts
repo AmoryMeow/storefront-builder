@@ -32,6 +32,23 @@ describe('inspector history', () => {
     expect(editor.selectedBlock.value?.title).toBe('Spring blend')
   })
 
+  it('keeps eyebrow text and icon changes independent in history', () => {
+    const { editor, history, hero, updateField } = setup()
+    updateField(hero, 'eyebrowIcon', 'coffee')
+    updateField(hero, 'eyebrow', '')
+    expect(hero.eyebrowIcon).toBe('coffee')
+
+    history.undo()
+    expect(editor.selectedBlock.value).toMatchObject({
+      eyebrow: 'Limited edition',
+      eyebrowIcon: 'coffee',
+    })
+    history.undo()
+    expect(editor.selectedBlock.value).toMatchObject({ eyebrowIcon: 'sun' })
+    history.redo()
+    expect(editor.selectedBlock.value).toMatchObject({ eyebrowIcon: 'coffee' })
+  })
+
   it('records each slider gesture separately and starts a new group on field change', () => {
     const { editor, history, hero, updateField } = setup()
     const initial = editor.createSnapshot()

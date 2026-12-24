@@ -13,6 +13,7 @@ describe('addBlock', () => {
       id,
       kind: 'hero',
       hidden: false,
+      eyebrowIcon: 'none',
       imageUrl: null,
       targetProductId: null,
     })

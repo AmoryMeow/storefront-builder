@@ -1,8 +1,15 @@
 <script setup lang="ts">
+import { eyebrowIconOptions, type HeroBlock } from '#shared/types/storefront'
+import { eyebrowIcons } from '~/data/eyebrowIcons'
+
 const eyebrow = defineModel<string>('eyebrow', { required: true })
+const eyebrowIcon = defineModel<HeroBlock['eyebrowIcon']>('eyebrowIcon', {
+  required: true,
+})
 const heading = defineModel<string>('heading', { required: true })
 const description = defineModel<string>('description', { required: true })
 const buttonLabel = defineModel<string>('buttonLabel', { required: true })
+const iconLabelId = useId()
 </script>
 
 <template>
@@ -13,6 +20,26 @@ const buttonLabel = defineModel<string>('buttonLabel', { required: true })
       placeholder="Short text above the heading"
       :max-length="90"
     />
+    <div class="icon-field">
+      <span :id="iconLabelId">Eyebrow icon</span>
+      <UiSegmentedControl
+        v-slot="{ option }"
+        v-model="eyebrowIcon"
+        :options="eyebrowIconOptions"
+        :aria-labelledby="iconLabelId"
+      >
+        <template v-if="option === 'none'">None</template>
+        <component
+          :is="eyebrowIcons[option]"
+          v-else
+          :size="18"
+          role="img"
+          :aria-label="option"
+        >
+          <title>{{ option }}</title>
+        </component>
+      </UiSegmentedControl>
+    </div>
     <UiTextField
       v-model="heading"
       label="Heading"
@@ -36,3 +63,13 @@ const buttonLabel = defineModel<string>('buttonLabel', { required: true })
     />
   </EditorFieldGroup>
 </template>
+
+<style scoped>
+.icon-field {
+  --segment-padding: 4px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 550;
+}
+</style>

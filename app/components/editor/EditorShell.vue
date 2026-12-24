@@ -274,10 +274,14 @@ onMounted(() => {
         <EditorHeroFields
           v-if="selectedBlock.kind === 'hero'"
           :eyebrow="selectedBlock.eyebrow"
+          :eyebrow-icon="selectedBlock.eyebrowIcon"
           :heading="selectedBlock.title"
           :description="selectedBlock.description"
           :button-label="selectedBlock.buttonLabel"
           @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
+          @update:eyebrow-icon="
+            updateField(selectedBlock, 'eyebrowIcon', $event)
+          "
           @update:heading="updateField(selectedBlock, 'title', $event)"
           @update:description="
             updateField(selectedBlock, 'description', $event)

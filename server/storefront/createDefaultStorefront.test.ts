@@ -17,6 +17,7 @@ describe('createDefaultStorefront', () => {
       {
         kind: 'hero',
         title: newStore.name,
+        eyebrowIcon: 'none',
         description: newStore.description,
         imageUrl: null,
         targetProductId: null,

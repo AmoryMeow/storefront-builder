@@ -11,6 +11,7 @@ export function createDefaultStorefront(store: Store): Storefront {
         hidden: false,
         title: store.name,
         eyebrow: '',
+        eyebrowIcon: 'none',
         description: store.description,
         buttonLabel: '',
         targetProductId: null,
