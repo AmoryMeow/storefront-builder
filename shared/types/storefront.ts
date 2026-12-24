@@ -21,8 +21,7 @@ export type ButtonAction =
   | { type: 'add-to-cart'; productId: string | null }
   | { type: 'scroll-to-block'; blockId: string | null }
 
-export interface HeroBlock extends BaseBlock {
-  kind: 'hero'
+export interface ImageTextContent extends BaseBlock {
   eyebrow: string
   eyebrowIcon: (typeof eyebrowIconOptions)[number]
   description: string
@@ -32,7 +31,18 @@ export interface HeroBlock extends BaseBlock {
   imageUrl: string | null
   textAlign: 'left' | 'center' | 'right'
   headingScalePercent: number
+}
+
+export interface HeroBlock extends ImageTextContent {
+  kind: 'hero'
   overlayOpacityPercent: number
+}
+
+export const imagePositions = ['left', 'right'] as const
+
+export interface ImageWithTextBlock extends ImageTextContent {
+  kind: 'image-with-text'
+  imagePosition: (typeof imagePositions)[number]
 }
 
 export interface ProductCardSettings {
@@ -55,7 +65,7 @@ export interface ProductListBlock extends BaseBlock {
   card: ProductCardSettings
 }
 
-export type StorefrontBlock = HeroBlock | ProductListBlock
+export type StorefrontBlock = HeroBlock | ImageWithTextBlock | ProductListBlock
 
 export interface Storefront {
   storeId: string

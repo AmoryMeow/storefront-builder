@@ -13,6 +13,11 @@ defineProps<{
     :block="block"
     :blocks="blocks"
   />
+  <StorefrontImageWithText
+    v-else-if="block.kind === 'image-with-text'"
+    :block="block"
+    :blocks="blocks"
+  />
   <StorefrontProductList
     v-else-if="block.kind === 'product-list'"
     :block="block"

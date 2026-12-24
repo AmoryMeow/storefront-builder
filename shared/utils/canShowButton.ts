@@ -1,14 +1,14 @@
 import type { Product } from '../types/product'
-import type { HeroBlock, StorefrontBlock } from '../types/storefront'
+import type { ImageTextContent, StorefrontBlock } from '../types/storefront'
 
-export function canShowHeroButton(
-  hero: HeroBlock,
+export function canShowButton(
+  content: ImageTextContent,
   blocks: readonly StorefrontBlock[],
   products: readonly Product[],
 ) {
-  if (!hero.showButton || !hero.buttonLabel.trim()) return false
+  if (!content.showButton || !content.buttonLabel.trim()) return false
 
-  const action = hero.buttonAction
+  const action = content.buttonAction
   switch (action.type) {
     case 'view-catalog':
       return true
@@ -19,7 +19,9 @@ export function canShowHeroButton(
     case 'scroll-to-block':
       return blocks.some(
         (block) =>
-          block.id === action.blockId && block.id !== hero.id && !block.hidden,
+          block.id === action.blockId &&
+          block.id !== content.id &&
+          !block.hidden,
       )
   }
 }

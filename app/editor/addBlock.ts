@@ -24,6 +24,26 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         textColor: '#fff9ed',
         backgroundColor: '#24100b',
       }
+    case 'image-with-text':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'The art of pour-over',
+        eyebrow: 'Brewing guide',
+        eyebrowIcon: 'coffee',
+        description:
+          'Rinse the filter, add freshly ground coffee and pour in slow circles for a clean, balanced cup.',
+        showButton: false,
+        buttonLabel: 'View catalog',
+        buttonAction: { type: 'view-catalog' },
+        imageUrl: '/images/products/ceramic-dripper.webp',
+        imagePosition: 'left',
+        textAlign: 'left',
+        headingScalePercent: 100,
+        textColor: '#281c15',
+        backgroundColor: '#fffdf8',
+      }
     case 'product-list':
       return {
         id,

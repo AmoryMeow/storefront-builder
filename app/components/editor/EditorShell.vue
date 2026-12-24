@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Layers, Plus, Settings2, X } from '@lucide/vue'
-import type { StorefrontBlock } from '#shared/types/storefront'
+import { imagePositions, type StorefrontBlock } from '#shared/types/storefront'
 import { resolveSelectedBlockId } from '~/editor/resolveSelectedBlockId'
 import type { Device } from '~/types/device'
 
@@ -277,8 +277,11 @@ onMounted(() => {
         @duplicate="duplicateSelectedBlock"
         @remove="removeSelectedBlock"
       >
-        <EditorHeroFields
-          v-if="selectedBlock.kind === 'hero'"
+        <EditorImageTextFields
+          v-if="
+            selectedBlock.kind === 'hero' ||
+            selectedBlock.kind === 'image-with-text'
+          "
           :eyebrow="selectedBlock.eyebrow"
           :eyebrow-icon="selectedBlock.eyebrowIcon"
           :heading="selectedBlock.title"
@@ -309,7 +312,7 @@ onMounted(() => {
               "
             />
           </template>
-        </EditorHeroFields>
+        </EditorImageTextFields>
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
           :heading="selectedBlock.title"
@@ -373,20 +376,50 @@ onMounted(() => {
           />
         </EditorProductListFields>
         <template #design>
-          <EditorHeroDesign
-            v-if="selectedBlock.kind === 'hero'"
+          <EditorTextLayout
+            v-if="
+              selectedBlock.kind === 'hero' ||
+              selectedBlock.kind === 'image-with-text'
+            "
             :text-align="selectedBlock.textAlign"
             :heading-scale-percent="selectedBlock.headingScalePercent"
-            :overlay-opacity-percent="selectedBlock.overlayOpacityPercent"
-            :has-image="Boolean(selectedBlock.imageUrl)"
             @update:text-align="updateField(selectedBlock, 'textAlign', $event)"
             @update:heading-scale-percent="
               updateField(selectedBlock, 'headingScalePercent', $event)
             "
-            @update:overlay-opacity-percent="
-              updateField(selectedBlock, 'overlayOpacityPercent', $event)
-            "
           />
+          <EditorFieldGroup
+            v-if="selectedBlock.kind === 'hero' && selectedBlock.imageUrl"
+            title="Image overlay"
+          >
+            <UiPercentSlider
+              :model-value="selectedBlock.overlayOpacityPercent"
+              label="Opacity"
+              :min="0"
+              :max="100"
+              @update:model-value="
+                updateField(selectedBlock, 'overlayOpacityPercent', $event)
+              "
+            />
+          </EditorFieldGroup>
+          <EditorFieldGroup
+            v-else-if="
+              selectedBlock.kind === 'image-with-text' && selectedBlock.imageUrl
+            "
+            title="Image position"
+          >
+            <UiSegmentedControl
+              v-slot="{ option }"
+              :model-value="selectedBlock.imagePosition"
+              :options="imagePositions"
+              aria-label="Image position"
+              @update:model-value="
+                updateField(selectedBlock, 'imagePosition', $event)
+              "
+            >
+              {{ option === 'left' ? 'Left' : 'Right' }}
+            </UiSegmentedControl>
+          </EditorFieldGroup>
           <EditorProductListDesign
             v-else-if="selectedBlock.kind === 'product-list'"
             :layout="selectedBlock.layout"

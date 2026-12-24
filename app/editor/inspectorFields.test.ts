@@ -159,6 +159,31 @@ describe('inspector history', () => {
     expect(editor.selectedBlock.value?.title).toBe('Winter Blend')
   })
 
+  it('restores image position and content independently on a copied image with text', () => {
+    const { editor, history, updateField } = setup()
+    const actions = useBlockActions(editor, history)
+    actions.insert('image-with-text')
+    const original = editor.selectedBlock.value
+    assert(original?.kind === 'image-with-text')
+    updateField(original, 'imagePosition', 'right')
+    actions.duplicate()
+    const copy = editor.selectedBlock.value
+    assert(copy?.kind === 'image-with-text')
+    expect(copy.imagePosition).toBe('right')
+    updateField(copy, 'imagePosition', 'left')
+    const moved = editor.createSnapshot()
+    updateField(copy, 'imageUrl', null)
+    expect(original.imagePosition).toBe('right')
+    expect(original.imageUrl).not.toBeNull()
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(moved)
+    history.undo()
+    expect(editor.selectedBlock.value).toMatchObject({ imagePosition: 'right' })
+    history.redo()
+    expect(editor.createSnapshot()).toEqual(moved)
+  })
+
   it('keeps card settings local to each list through undo and redo', () => {
     const { editor, history, updateField } = setup()
     const [, coffee, other] = editor.blocks.value

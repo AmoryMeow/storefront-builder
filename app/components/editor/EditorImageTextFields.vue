@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import { eyebrowIconOptions, type HeroBlock } from '#shared/types/storefront'
+import {
+  eyebrowIconOptions,
+  type ImageTextContent,
+} from '#shared/types/storefront'
 import { eyebrowIcons } from '~/data/eyebrowIcons'
 
 const eyebrow = defineModel<string>('eyebrow', { required: true })
-const eyebrowIcon = defineModel<HeroBlock['eyebrowIcon']>('eyebrowIcon', {
-  required: true,
-})
+const eyebrowIcon = defineModel<ImageTextContent['eyebrowIcon']>(
+  'eyebrowIcon',
+  {
+    required: true,
+  },
+)
 const heading = defineModel<string>('heading', { required: true })
 const description = defineModel<string>('description', { required: true })
 const imageUrl = defineModel<string | null>('imageUrl', { required: true })

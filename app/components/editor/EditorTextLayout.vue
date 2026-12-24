@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { TextAlignStart, TextAlignCenter, TextAlignEnd } from '@lucide/vue'
-import type { HeroBlock } from '#shared/types/storefront'
+import type { ImageTextContent } from '#shared/types/storefront'
 
-defineProps<{
-  hasImage: boolean
-}>()
-
-const textAlign = defineModel<HeroBlock['textAlign']>('textAlign', {
+const textAlign = defineModel<ImageTextContent['textAlign']>('textAlign', {
   required: true,
 })
 const headingScalePercent = defineModel<number>('headingScalePercent', {
-  required: true,
-})
-const overlayOpacityPercent = defineModel<number>('overlayOpacityPercent', {
   required: true,
 })
 
@@ -50,14 +43,6 @@ const labelId = useId()
       label="Heading size"
       :min="65"
       :max="140"
-    />
-  </EditorFieldGroup>
-  <EditorFieldGroup v-if="hasImage" title="Image overlay">
-    <UiPercentSlider
-      v-model="overlayOpacityPercent"
-      label="Opacity"
-      :min="0"
-      :max="100"
     />
   </EditorFieldGroup>
 </template>

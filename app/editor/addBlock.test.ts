@@ -21,6 +21,24 @@ describe('addBlock', () => {
     })
   })
 
+  it('inserts an image with text with its own layout and a hidden button', () => {
+    const { blocks } = createDemoStorefront()
+    const id = addBlock(blocks, 'image-with-text', 'hero-1')
+    const added = blocks[1]
+
+    expect(added).toMatchObject({
+      id,
+      kind: 'image-with-text',
+      hidden: false,
+      imagePosition: 'left',
+      imageUrl: expect.stringMatching(/^\/images\//),
+      textAlign: 'left',
+      showButton: false,
+      buttonAction: { type: 'view-catalog' },
+    })
+    expect(added).not.toHaveProperty('overlayOpacityPercent')
+  })
+
   it('inserts an unfiltered grid after the selected block', () => {
     const { blocks } = createDemoStorefront()
     const id = addBlock(blocks, 'product-list', 'products-coffee')
