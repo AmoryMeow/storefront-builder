@@ -1,0 +1,61 @@
+import { assert, describe, expect, it } from 'vitest'
+import type { StorefrontBlock } from '#shared/types/storefront'
+import { createDemoStorefront } from '../../server/mocks/storefront'
+import { addBlock } from './addBlock'
+
+describe('addBlock', () => {
+  it('starts an empty storefront with a visible hero without a product link', () => {
+    const blocks: StorefrontBlock[] = []
+    const id = addBlock(blocks, 'hero', null)
+
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]).toMatchObject({
+      id,
+      kind: 'hero',
+      hidden: false,
+      imageUrl: null,
+      targetProductId: null,
+    })
+  })
+
+  it('inserts an unfiltered grid after the selected block', () => {
+    const { blocks } = createDemoStorefront()
+    const id = addBlock(blocks, 'product-list', 'products-coffee')
+
+    expect(blocks.map((block) => block.id)).toEqual([
+      'hero-1',
+      'products-coffee',
+      id,
+      'products-essentials',
+    ])
+    expect(blocks[2]).toMatchObject({
+      kind: 'product-list',
+      hidden: false,
+      source: { type: 'all' },
+      layout: 'grid',
+      productsPerRow: 3,
+      productLimit: null,
+      showPrices: true,
+    })
+  })
+
+  it('appends a visible block when all existing blocks are hidden', () => {
+    const { blocks } = createDemoStorefront()
+    for (const block of blocks) block.hidden = true
+    const id = addBlock(blocks, 'hero', null)
+
+    expect(blocks.at(-1)?.id).toBe(id)
+    expect(blocks.filter((block) => !block.hidden)).toHaveLength(1)
+  })
+
+  it('creates independent product lists with unique IDs', () => {
+    const blocks: StorefrontBlock[] = []
+    const firstId = addBlock(blocks, 'product-list', null)
+    const secondId = addBlock(blocks, 'product-list', firstId)
+    const [first, second] = blocks
+
+    assert(first?.kind === 'product-list' && second?.kind === 'product-list')
+    expect(secondId).not.toBe(firstId)
+    expect(second.source).not.toBe(first.source)
+  })
+})

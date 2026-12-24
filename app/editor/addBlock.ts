@@ -1,0 +1,51 @@
+import type { StorefrontBlock } from '#shared/types/storefront'
+
+function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
+  const id = crypto.randomUUID()
+
+  switch (kind) {
+    case 'hero':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'Welcome to our store',
+        eyebrow: '',
+        description: '',
+        buttonLabel: '',
+        targetProductId: null,
+        imageUrl: null,
+        textAlign: 'center',
+        headingScalePercent: 100,
+        overlayOpacityPercent: 0,
+        textColor: '#fff9ed',
+        backgroundColor: '#24100b',
+      }
+    case 'product-list':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'Our products',
+        source: { type: 'all' },
+        sortBy: 'default',
+        productLimit: null,
+        layout: 'grid',
+        productsPerRow: 3,
+        showPrices: true,
+        textColor: '#281c15',
+        backgroundColor: '#fffdf8',
+      }
+  }
+}
+
+export function addBlock(
+  blocks: StorefrontBlock[],
+  kind: StorefrontBlock['kind'],
+  selectedId: string | null,
+) {
+  const block = createBlock(kind)
+  const index = blocks.findIndex((item) => item.id === selectedId)
+  blocks.splice(index === -1 ? blocks.length : index + 1, 0, block)
+  return block.id
+}

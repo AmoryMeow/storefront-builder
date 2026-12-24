@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eye, EyeOff } from '@lucide/vue'
+import { Eye, EyeOff, Plus } from '@lucide/vue'
 import type { StorefrontBlock } from '#shared/types/storefront'
 import { blockTypes } from '~/data/blockTypes'
 
@@ -9,9 +9,25 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
+  add: [kind: StorefrontBlock['kind']]
   select: [id: string]
   toggleVisibility: [id: string]
 }>()
+
+const picker = useTemplateRef('picker')
+const trigger = useTemplateRef('trigger')
+
+function add(kind: StorefrontBlock['kind']) {
+  if (picker.value) picker.value.open = false
+  emit('add', kind)
+}
+
+function cancel(event: KeyboardEvent) {
+  if (!picker.value?.open) return
+  event.stopPropagation()
+  picker.value.open = false
+  trigger.value?.focus()
+}
 </script>
 
 <template>
@@ -54,6 +70,17 @@ const emit = defineEmits<{
     </li>
   </ol>
   <p v-else class="empty">No blocks yet.</p>
+  <details
+    ref="picker"
+    @keydown.esc="cancel"
+    @toggle="picker?.open && picker.scrollIntoView({ block: 'nearest' })"
+  >
+    <summary ref="trigger">
+      <Plus :size="18" aria-hidden="true" />
+      Add block
+    </summary>
+    <EditorBlockPicker @add="add" />
+  </details>
 </template>
 
 <style scoped>
@@ -71,7 +98,8 @@ li {
   border-radius: 8px;
 }
 
-button {
+button,
+summary {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -103,7 +131,8 @@ button:enabled:hover {
   background: var(--color-surface);
 }
 
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--color-primary);
 }
 
@@ -136,5 +165,34 @@ svg {
 
 .empty {
   margin-top: 20px;
+}
+
+details {
+  margin-top: 14px;
+}
+
+summary {
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 550;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover,
+details[open] summary {
+  background: var(--color-primary-light);
+}
+
+summary svg {
+  color: inherit;
+}
+
+details[open] summary svg {
+  transform: rotate(45deg);
 }
 </style>

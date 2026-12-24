@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Layers, Settings2, X } from '@lucide/vue'
+import { Layers, Plus, Settings2, X } from '@lucide/vue'
 import type { ProductSource } from '#shared/types/product'
 import type {
   ProductListBlock,
   StorefrontBlock,
 } from '#shared/types/storefront'
+import { addBlock } from '~/editor/addBlock'
 import { duplicateBlock } from '~/editor/duplicateBlock'
 import {
   removeBlock,
@@ -16,6 +17,7 @@ import type { Device } from '~/types/device'
 
 const panels = [
   { id: 'layers', title: 'Layers', icon: Layers },
+  { id: 'add', title: 'Add block', icon: Plus },
   { id: 'inspector', title: 'Inspector', icon: Settings2 },
 ] as const
 
@@ -99,6 +101,12 @@ function toggleVisibility(id: string) {
     blocks.value,
     selectedBlockId.value,
   )
+}
+
+function insertBlock(kind: StorefrontBlock['kind']) {
+  const id = addBlock(blocks.value, kind, selectedBlockId.value)
+  if (activePanel.value) return selectLayer(id)
+  selectAndFocusLayer(id)
 }
 
 function duplicateSelectedBlock() {
@@ -223,10 +231,12 @@ onMounted(() => {
           v-else-if="storefront"
           :blocks="blocks"
           :selected-block-id="selectedBlockId"
+          @add="insertBlock"
           @select="selectLayer"
           @toggle-visibility="toggleVisibility"
         />
       </template>
+      <EditorBlockPicker v-else-if="panel.id === 'add'" @add="insertBlock" />
       <EditorInspector
         v-else-if="selectedBlock"
         :key="selectedBlock.id"
@@ -337,6 +347,7 @@ onMounted(() => {
         type="button"
         :aria-controls="panel.id"
         :aria-expanded="activePanel === panel.id"
+        :disabled="panel.id === 'add' && status !== 'success'"
         @click="togglePanel(panel.id)"
       >
         <component :is="panel.icon" :size="18" />
@@ -446,6 +457,7 @@ h2 {
   border-left: 1px solid var(--color-border);
 }
 
+.add,
 nav {
   display: none;
 }
@@ -471,7 +483,8 @@ nav {
     grid-area: canvas;
   }
 
-  .layers {
+  .layers,
+  .add {
     inset-inline: 0 40px;
   }
 
@@ -513,7 +526,12 @@ nav {
     font-weight: 500;
   }
 
-  button:hover {
+  nav button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  button:enabled:hover {
     background-color: var(--color-hover);
   }
 
@@ -530,6 +548,14 @@ nav {
 @media (max-width: 640px) {
   .editor {
     grid-template-rows: 103px minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 380px) {
+  nav button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
   }
 }
 </style>
