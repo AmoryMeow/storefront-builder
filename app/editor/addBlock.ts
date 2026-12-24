@@ -80,6 +80,29 @@ function createBlock(kind: StorefrontBlock['kind']): StorefrontBlock {
         textColor: '#33271e',
         backgroundColor: '#ebeedf',
       }
+    case 'faq':
+      return {
+        id,
+        kind,
+        hidden: false,
+        title: 'Frequently asked questions',
+        items: [
+          {
+            id: crypto.randomUUID(),
+            question: 'When will my order ship?',
+            answer:
+              'We roast on Mondays and Thursdays. Your coffee ships the next working day.',
+          },
+          {
+            id: crypto.randomUUID(),
+            question: 'Can I order ground coffee?',
+            answer:
+              'We pack whole beans to keep your coffee fresh. Grind just before brewing for the best flavour.',
+          },
+        ],
+        textColor: '#281c15',
+        backgroundColor: '#fffdf8',
+      }
     case 'product-list':
       return {
         id,

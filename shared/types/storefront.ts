@@ -41,6 +41,17 @@ export interface QuoteBlock extends BaseBlock, TextLayout {
   author: string
 }
 
+export interface FaqItem {
+  id: string
+  question: string
+  answer: string
+}
+
+export interface FaqBlock extends BaseBlock {
+  kind: 'faq'
+  items: FaqItem[]
+}
+
 export interface ImageTextContent extends TextContent {
   showButton: boolean
   buttonLabel: string
@@ -91,6 +102,7 @@ export type StorefrontBlock =
   | AnnouncementBlock
   | StoryBlock
   | QuoteBlock
+  | FaqBlock
 
 export interface Storefront {
   storeId: string

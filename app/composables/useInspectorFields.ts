@@ -1,10 +1,13 @@
 import type { ProductSource } from '#shared/types/product'
+import type { FaqBlock } from '#shared/types/storefront'
 import type { useEditorHistory } from './useEditorHistory'
 import type { useEditorState } from './useEditorState'
 
 const groupedFields = new Set([
   'title',
   'author',
+  'question',
+  'answer',
   'eyebrow',
   'description',
   'buttonLabel',
@@ -35,5 +38,17 @@ export function useInspectorFields(
     history.edit(() => editor.changeProductSource(type))
   }
 
-  return { updateField, changeProductSource }
+  function addFaqItem(block: FaqBlock) {
+    history.edit(() => {
+      block.items.push({ id: crypto.randomUUID(), question: '', answer: '' })
+    })
+  }
+
+  function removeFaqItem(block: FaqBlock, id: string) {
+    const index = block.items.findIndex((item) => item.id === id)
+    if (index < 0) return
+    history.edit(() => block.items.splice(index, 1))
+  }
+
+  return { updateField, changeProductSource, addFaqItem, removeFaqItem }
 }

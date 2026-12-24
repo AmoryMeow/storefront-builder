@@ -1,4 +1,5 @@
 import {
+  CircleQuestionMark,
   Image,
   LayoutGrid,
   Megaphone,
@@ -16,4 +17,5 @@ export const blockTypes = {
   announcement: { icon: Megaphone, label: 'Announcement' },
   story: { icon: TextAlignStart, label: 'Our story' },
   quote: { icon: TextQuote, label: 'Quote' },
+  faq: { icon: CircleQuestionMark, label: 'FAQ' },
 } satisfies Record<StorefrontBlock['kind'], { icon: LucideIcon; label: string }>

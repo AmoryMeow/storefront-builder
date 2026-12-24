@@ -88,6 +88,22 @@ describe('addBlock', () => {
     })
   })
 
+  it('inserts a FAQ with two distinct questions and answers', () => {
+    const { blocks } = createDemoStorefront()
+    const id = addBlock(blocks, 'faq', 'hero-1')
+    const faq = blocks[1]
+    assert(faq?.kind === 'faq')
+
+    expect(faq.id).toBe(id)
+    expect(faq.items).toHaveLength(2)
+    expect(new Set(faq.items.map((item) => item.id)).size).toBe(2)
+    expect(faq.items.map((item) => item.question)).toEqual([
+      'When will my order ship?',
+      'Can I order ground coffee?',
+    ])
+    for (const item of faq.items) expect(item.answer.trim()).not.toBe('')
+  })
+
   it('inserts an unfiltered grid after the selected block', () => {
     const { blocks } = createDemoStorefront()
     const id = addBlock(blocks, 'product-list', 'products-coffee')

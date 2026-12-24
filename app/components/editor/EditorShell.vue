@@ -25,7 +25,8 @@ const { blocks, selectedBlockId, selectedBlock } = editor
 const history = useEditorHistory(editor)
 const { canUndo, canRedo } = history
 const blockActions = useBlockActions(editor, history)
-const { updateField, changeProductSource } = useInspectorFields(editor, history)
+const { updateField, changeProductSource, addFaqItem, removeFaqItem } =
+  useInspectorFields(editor, history)
 const showRemovalNotice = ref(false)
 const undoButton = useTemplateRef('undoButton')
 
@@ -428,6 +429,15 @@ onMounted(() => {
             @update:model-value="updateField(selectedBlock, 'author', $event)"
           />
         </EditorFieldGroup>
+        <EditorFaqFields
+          v-else-if="selectedBlock.kind === 'faq'"
+          :heading="selectedBlock.title"
+          :items="selectedBlock.items"
+          @update:heading="updateField(selectedBlock, 'title', $event)"
+          @edit="updateField"
+          @add="addFaqItem(selectedBlock)"
+          @remove="removeFaqItem(selectedBlock, $event)"
+        />
         <template #design>
           <EditorTextLayout
             v-if="'textAlign' in selectedBlock"

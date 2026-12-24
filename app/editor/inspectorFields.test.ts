@@ -1,4 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
+import { isCompleteFaqItem } from '../../shared/utils/isCompleteFaqItem'
 import { createDemoStorefront } from '../../server/mocks/storefront'
 import { useBlockActions } from '../composables/useBlockActions'
 import { useEditorHistory } from '../composables/useEditorHistory'
@@ -93,6 +94,55 @@ describe('inspector history', () => {
     history.undo()
     history.undo()
     expect(editor.createSnapshot()).toEqual(original)
+  })
+
+  it('groups typing per FAQ field and restores the same item on redo', () => {
+    const { editor, history, addFaqItem, updateField } = setup()
+    useBlockActions(editor, history).insert('faq')
+    const faq = editor.selectedBlock.value
+    assert(faq?.kind === 'faq')
+    const initial = editor.createSnapshot()
+    addFaqItem(faq)
+    const item = faq.items[2]
+    assert(item)
+    const added = editor.createSnapshot()
+    expect(isCompleteFaqItem(item)).toBe(false)
+
+    updateField(item, 'question', 'Do you')
+    updateField(item, 'question', 'Do you ship abroad?')
+    const asked = editor.createSnapshot()
+    updateField(item, 'answer', '  ')
+    expect(isCompleteFaqItem(item)).toBe(false)
+    updateField(item, 'answer', 'Yes, we do.')
+    expect(isCompleteFaqItem(item)).toBe(true)
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(asked)
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(added)
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(initial)
+    history.redo()
+    expect(editor.createSnapshot()).toEqual(added)
+  })
+
+  it('removes only the chosen FAQ item and restores its position on undo', () => {
+    const { editor, history, removeFaqItem } = setup()
+    useBlockActions(editor, history).insert('faq')
+    const faq = editor.selectedBlock.value
+    assert(faq?.kind === 'faq')
+    const [first, second] = faq.items
+    assert(first && second)
+    const initial = editor.createSnapshot()
+
+    removeFaqItem(faq, first.id)
+    expect(faq.items).toEqual([second])
+    removeFaqItem(faq, second.id)
+    expect(faq.items).toEqual([])
+    history.undo()
+    expect(editor.selectedBlock.value).toMatchObject({ items: [second] })
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(initial)
   })
 
   it('keeps eyebrow text and icon changes independent in history', () => {
