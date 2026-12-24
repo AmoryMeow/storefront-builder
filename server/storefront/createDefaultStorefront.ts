@@ -28,6 +28,7 @@ export function createDefaultStorefront(store: Store): Storefront {
         title: 'All products',
         source: { type: 'all' },
         sortBy: 'default',
+        productLimit: null,
         layout: 'grid',
         productsPerRow: 3,
         showPrices: true,

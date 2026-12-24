@@ -164,6 +164,7 @@ onMounted(() => {
         <EditorProductListFields
           v-else-if="selectedBlock.kind === 'product-list'"
           v-model:sort-by="selectedBlock.sortBy"
+          v-model:product-limit="selectedBlock.productLimit"
           v-model:layout="selectedBlock.layout"
           v-model:products-per-row="selectedBlock.productsPerRow"
           v-model:show-prices="selectedBlock.showPrices"

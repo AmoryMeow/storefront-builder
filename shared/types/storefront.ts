@@ -24,6 +24,7 @@ export interface ProductListBlock extends BaseBlock {
   kind: 'product-list'
   source: ProductSource
   sortBy: ProductSort
+  productLimit: number | null
   layout: 'grid' | 'carousel' | 'editorial'
   productsPerRow: 2 | 3 | 4
   showPrices: boolean

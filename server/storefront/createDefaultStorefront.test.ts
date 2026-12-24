@@ -25,6 +25,7 @@ describe('createDefaultStorefront', () => {
         kind: 'product-list',
         source: { type: 'all' },
         sortBy: 'default',
+        productLimit: null,
         layout: 'grid',
       },
     ])

@@ -16,9 +16,15 @@ const [store, catalog] = await Promise.all([
 const selectedProducts = computed(() =>
   selectProducts(catalog.data.value ?? [], props.block.source),
 )
-const products = computed(() =>
+const sortedProducts = computed(() =>
   sortProducts(selectedProducts.value, props.block.sortBy),
 )
+const products = computed(() => {
+  const limit = props.block.productLimit
+  return limit === null
+    ? sortedProducts.value
+    : sortedProducts.value.slice(0, limit)
+})
 
 const isCarousel = computed(() => props.block.layout === 'carousel')
 const track = useTemplateRef('track')

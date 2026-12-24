@@ -6,6 +6,9 @@ const sourceType = defineModel<ProductSource['type']>('sourceType', {
   required: true,
 })
 const sortBy = defineModel<ProductSort>('sortBy', { required: true })
+const productLimit = defineModel<number | null>('productLimit', {
+  required: true,
+})
 const layout = defineModel<ProductListBlock['layout']>('layout', {
   required: true,
 })
@@ -27,8 +30,16 @@ const sortLabels = {
 const layoutOptions: ProductListBlock['layout'][] = ['grid', 'carousel']
 const columnOptions = [2, 3, 4] as const
 const sourceLabelId = useId()
+const limitId = useId()
 const layoutLabelId = useId()
 const columnsLabelId = useId()
+
+function updateProductLimit(event: Event) {
+  const input = event.currentTarget as HTMLInputElement
+  if (!input.validity.valid) return
+
+  productLimit.value = input.value === '' ? null : input.valueAsNumber
+}
 </script>
 
 <template>
@@ -52,6 +63,21 @@ const columnsLabelId = useId()
       </option>
     </select>
   </label>
+  <div class="field">
+    <label :for="limitId">Product limit</label>
+    <input
+      :id="limitId"
+      type="number"
+      inputmode="numeric"
+      min="1"
+      step="1"
+      :max="Number.MAX_SAFE_INTEGER"
+      placeholder="No limit"
+      :value="productLimit"
+      @input="updateProductLimit"
+    />
+    <span class="error" role="alert">Enter a positive whole number.</span>
+  </div>
   <div class="field">
     <span :id="layoutLabelId">Layout</span>
     <UiSegmentedControl
@@ -84,7 +110,8 @@ const columnsLabelId = useId()
   text-transform: capitalize;
 }
 
-select {
+select,
+input {
   min-width: 0;
   height: 40px;
   padding: 0 11px;
@@ -93,11 +120,29 @@ select {
   background-color: var(--color-surface);
   font-size: 14px;
   font-weight: 400;
+}
+
+select {
   cursor: pointer;
 }
 
-select:focus {
+select:focus,
+input:focus {
   border-color: var(--color-primary);
   outline: 3px solid var(--color-primary-light);
+}
+
+input:invalid {
+  border-color: var(--color-danger);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+input:valid + .error {
+  display: none;
 }
 </style>
