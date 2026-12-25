@@ -1,10 +1,26 @@
 import type { ProductSource } from '#shared/types/product'
-import type { FaqBlock, NavigationLink } from '#shared/types/storefront'
+import type {
+  FaqBlock,
+  FaqItem,
+  NavigationLink,
+  StorefrontBlock,
+  StorefrontFooter,
+  StorefrontHeader,
+} from '#shared/types/storefront'
 import { moveItem } from '../editor/moveItem'
 import type { useEditorHistory } from './useEditorHistory'
 import type { useEditorState } from './useEditorState'
 
-const groupedFields = new Set([
+type KeyOfEach<T> = T extends unknown ? keyof T : never
+type EditableField = KeyOfEach<
+  | StorefrontBlock
+  | StorefrontHeader
+  | StorefrontFooter
+  | NavigationLink
+  | FaqItem
+>
+
+const groupedFields = new Set<string>([
   'title',
   'author',
   'question',
@@ -19,7 +35,7 @@ const groupedFields = new Set([
   'textColor',
   'backgroundColor',
   'productLimit',
-])
+] satisfies EditableField[])
 
 export function useInspectorFields(
   editor: ReturnType<typeof useEditorState>,

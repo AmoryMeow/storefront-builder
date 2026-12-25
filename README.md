@@ -39,6 +39,7 @@ npm run preview
 
 ```text
 app/
+  pages/                  The editor page
   components/editor/      Toolbar, layers, canvas and inspector
   components/storefront/  The storefront itself, shared by the editor and Preview
   components/ui/          Form controls

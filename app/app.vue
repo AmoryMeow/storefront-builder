@@ -13,5 +13,5 @@ useHead({
 </script>
 
 <template>
-  <EditorShell />
+  <NuxtPage />
 </template>

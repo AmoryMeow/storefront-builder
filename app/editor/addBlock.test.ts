@@ -39,7 +39,7 @@ describe('addBlock', () => {
     expect(added).not.toHaveProperty('overlayOpacityPercent')
   })
 
-  it('inserts a visible shipping announcement after the selected block', () => {
+  it('inserts a visible announcement after the selected block', () => {
     const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'announcement', 'hero-1')
 
@@ -47,7 +47,7 @@ describe('addBlock', () => {
       id,
       kind: 'announcement',
       hidden: false,
-      title: 'Free shipping on orders over €50',
+      title: 'New arrivals are here',
       textColor: '#fff9ed',
       backgroundColor: '#8d3d25',
     })
@@ -64,8 +64,8 @@ describe('addBlock', () => {
       hidden: false,
       eyebrow: 'Our story',
       eyebrowIcon: 'none',
-      title: 'A slower morning',
-      description: expect.stringContaining('Morrow'),
+      title: 'How it all began',
+      description: expect.stringContaining('your store'),
       textAlign: 'center',
       headingScalePercent: 100,
     })
@@ -81,8 +81,8 @@ describe('addBlock', () => {
       id,
       kind: 'quote',
       hidden: false,
-      title: 'The best part of my morning.',
-      author: 'Mila, Belgrade',
+      title: 'Add a few words from a happy customer.',
+      author: 'Customer name',
       textAlign: 'center',
       headingScalePercent: 100,
     })
@@ -99,7 +99,7 @@ describe('addBlock', () => {
     expect(new Set(faq.items.map((item) => item.id)).size).toBe(2)
     expect(faq.items.map((item) => item.question)).toEqual([
       'When will my order ship?',
-      'Can I order ground coffee?',
+      'Can I return an item?',
     ])
     for (const item of faq.items) expect(item.answer.trim()).not.toBe('')
   })

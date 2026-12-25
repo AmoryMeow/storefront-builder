@@ -25,7 +25,7 @@ function select(event: MouseEvent) {
       v-if="!preview"
       class="label"
       type="button"
-      :aria-label="`Select ${title || label}`"
+      :aria-label="title ? `Select ${label}: ${title}` : `Select ${label}`"
       :aria-pressed="selected"
       @click.stop="emit('select')"
     >

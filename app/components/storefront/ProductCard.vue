@@ -11,6 +11,7 @@ const props = defineProps<{
   featured?: boolean
 }>()
 
+const photo = useTemplateRef('photo')
 const failedImageUrl = ref<string | null>(null)
 const photoUrl = computed(() => {
   const url = props.product.imageUrl
@@ -22,6 +23,12 @@ const stockLabel = computed(() => {
   return props.settings.stockStatus === 'always' ? 'In stock' : null
 })
 const priceFormat = computed(() => createPriceFormat(props.currency))
+
+watch(photo, (image) => {
+  if (image?.complete && !image.naturalWidth) {
+    failedImageUrl.value = photoUrl.value
+  }
+})
 </script>
 
 <template>
@@ -32,6 +39,7 @@ const priceFormat = computed(() => createPriceFormat(props.currency))
     <div v-if="settings.showImage" class="photo">
       <img
         v-if="photoUrl"
+        ref="photo"
         :src="photoUrl"
         alt=""
         loading="lazy"

@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { Layers, Plus, Settings2, X } from '@lucide/vue'
-import {
-  areaLayouts,
-  imagePositions,
-  type Storefront,
-  type StorefrontBlock,
-} from '#shared/types/storefront'
+import type { Storefront, StorefrontBlock } from '#shared/types/storefront'
 import { downloadStorefront } from '~/editor/downloadStorefront'
 import { cartKey } from '~/types/cart'
 import { deviceWidths, type Device } from '~/types/device'
@@ -40,11 +35,8 @@ provide(
   computed(() => (preview.value ? previewCart : null)),
 )
 
-const {
-  data: categories,
-  status: categoryStatus,
-  refresh: loadCategories,
-} = useFetch('/api/categories', { immediate: false })
+// Keeps the loaded categories while the block inspector is closed.
+useCategories()
 const editor = useEditorState()
 const {
   header,
@@ -76,15 +68,7 @@ const areaSettings = computed(
 const history = useEditorHistory(editor)
 const { canUndo, canRedo } = history
 const blockActions = useBlockActions(editor, history)
-const {
-  updateField,
-  changeProductSource,
-  addFaqItem,
-  removeFaqItem,
-  addLink,
-  removeLink,
-  moveLink,
-} = useInspectorFields(editor, history)
+const inspectorFields = useInspectorFields(editor, history)
 const demoVersion = ref(0)
 const notice = ref<'removed' | 'reset' | null>(null)
 const undoButton = useTemplateRef('undoButton')
@@ -120,20 +104,6 @@ const targetBlocks = computed(() =>
   blocks.value.filter(
     (block) => !block.hidden && block.id !== selectedBlockId.value,
   ),
-)
-
-const showFilters = computed(
-  () =>
-    selectedBlock.value?.kind === 'product-list' &&
-    selectedBlock.value.source.type === 'filtered',
-)
-
-watch(
-  showFilters,
-  (visible) => {
-    if (visible && categoryStatus.value === 'idle') loadCategories()
-  },
-  { immediate: true },
 )
 
 function insertBlock(kind: StorefrontBlock['kind']) {
@@ -385,324 +355,25 @@ onMounted(() => {
         />
       </template>
       <EditorBlockPicker v-else-if="panel.id === 'add'" @add="insertBlock" />
-      <EditorInspector
+      <EditorAreaInspector
         v-else-if="selectedArea && areaSettings"
         :key="selectedArea"
         :kind="selectedArea"
-        :text-color="areaSettings.textColor"
-        :background-color="areaSettings.backgroundColor"
-        @update:text-color="updateField(areaSettings, 'textColor', $event)"
-        @update:background-color="
-          updateField(areaSettings, 'backgroundColor', $event)
-        "
+        :settings="areaSettings"
+        :target-blocks="targetBlocks"
+        :fields="inspectorFields"
         @change="history.endGroup"
-      >
-        <EditorFieldGroup title="Brand">
-          <div>
-            <UiCheckboxField
-              label="Show store name"
-              :model-value="areaSettings.showStoreName"
-              @update:model-value="
-                updateField(areaSettings, 'showStoreName', $event ?? false)
-              "
-            />
-            <template v-if="selectedArea === 'header' && header">
-              <UiCheckboxField
-                label="Show logo"
-                :disabled="!storeProfile?.logoUrl"
-                :model-value="Boolean(storeProfile?.logoUrl) && header.showLogo"
-                @update:model-value="
-                  updateField(header, 'showLogo', $event ?? false)
-                "
-              />
-              <p v-if="!storeProfile?.logoUrl" class="hint">
-                Add a logo to your store profile to show it here.
-              </p>
-            </template>
-          </div>
-          <UiTextField
-            v-if="selectedArea === 'footer' && footer"
-            label="Description"
-            placeholder="Enter a store description"
-            :rows="3"
-            :max-length="400"
-            :model-value="footer.description"
-            @update:model-value="updateField(footer, 'description', $event)"
-          />
-        </EditorFieldGroup>
-        <EditorNavigationFields
-          :links="areaSettings.links"
-          :target-blocks="targetBlocks"
-          @edit="updateField"
-          @add="addLink(areaSettings.links)"
-          @remove="removeLink(areaSettings.links, $event)"
-          @move="moveLink(areaSettings.links, $event.id, $event.index)"
-        />
-        <EditorFieldGroup
-          v-if="selectedArea === 'header' && header"
-          title="Shopping cart"
-        >
-          <UiCheckboxField
-            label="Show shopping cart"
-            :model-value="header.showCart"
-            @update:model-value="
-              updateField(header, 'showCart', $event ?? false)
-            "
-          />
-        </EditorFieldGroup>
-        <EditorFieldGroup v-else-if="footer" title="Copyright">
-          <UiTextField
-            label="Copyright text"
-            placeholder="Enter copyright text"
-            :max-length="120"
-            :model-value="footer.copyright"
-            @update:model-value="updateField(footer, 'copyright', $event)"
-          />
-        </EditorFieldGroup>
-        <template #design>
-          <EditorFieldGroup title="Layout">
-            <UiSegmentedControl
-              v-slot="{ option }"
-              :model-value="areaSettings.layout"
-              :options="areaLayouts"
-              aria-label="Layout"
-              @update:model-value="updateField(areaSettings, 'layout', $event)"
-            >
-              {{ option === 'split' ? 'Split' : 'Centered' }}
-            </UiSegmentedControl>
-          </EditorFieldGroup>
-        </template>
-      </EditorInspector>
-      <EditorInspector
+      />
+      <EditorBlockInspector
         v-else-if="selectedBlock"
         :key="selectedBlock.id"
-        :text-color="selectedBlock.textColor"
-        :background-color="selectedBlock.backgroundColor"
-        :kind="selectedBlock.kind"
-        @update:text-color="updateField(selectedBlock, 'textColor', $event)"
-        @update:background-color="
-          updateField(selectedBlock, 'backgroundColor', $event)
-        "
+        :block="selectedBlock"
+        :target-blocks="targetBlocks"
+        :fields="inspectorFields"
         @change="history.endGroup"
         @duplicate="duplicateSelectedBlock"
         @remove="removeSelectedBlock"
-      >
-        <EditorTextFields
-          v-if="'eyebrow' in selectedBlock"
-          :eyebrow="selectedBlock.eyebrow"
-          :eyebrow-icon="selectedBlock.eyebrowIcon"
-          :heading="selectedBlock.title"
-          :description="selectedBlock.description"
-          @update:eyebrow="updateField(selectedBlock, 'eyebrow', $event)"
-          @update:eyebrow-icon="
-            updateField(selectedBlock, 'eyebrowIcon', $event)
-          "
-          @update:heading="updateField(selectedBlock, 'title', $event)"
-          @update:description="
-            updateField(selectedBlock, 'description', $event)
-          "
-        />
-        <template
-          v-if="
-            selectedBlock.kind === 'hero' ||
-            selectedBlock.kind === 'image-with-text'
-          "
-        >
-          <EditorFieldGroup title="Image">
-            <EditorImagePicker
-              :model-value="selectedBlock.imageUrl"
-              @update:model-value="
-                updateField(selectedBlock, 'imageUrl', $event)
-              "
-            />
-          </EditorFieldGroup>
-          <EditorFieldGroup title="Button">
-            <UiCheckboxField
-              :model-value="selectedBlock.showButton"
-              label="Show button"
-              @update:model-value="
-                updateField(selectedBlock, 'showButton', $event ?? false)
-              "
-            />
-            <template v-if="selectedBlock.showButton">
-              <UiTextField
-                :model-value="selectedBlock.buttonLabel"
-                label="Button label"
-                placeholder="Enter button text"
-                :max-length="90"
-                @update:model-value="
-                  updateField(selectedBlock, 'buttonLabel', $event)
-                "
-              />
-              <EditorButtonAction
-                :model-value="selectedBlock.buttonAction"
-                :target-blocks="targetBlocks"
-                @update:model-value="
-                  updateField(selectedBlock, 'buttonAction', $event)
-                "
-              />
-            </template>
-          </EditorFieldGroup>
-        </template>
-        <EditorProductListFields
-          v-else-if="selectedBlock.kind === 'product-list'"
-          :heading="selectedBlock.title"
-          :sort-by="selectedBlock.sortBy"
-          :product-limit="selectedBlock.productLimit"
-          :card="selectedBlock.card"
-          :source-type="selectedBlock.source.type"
-          @update:heading="updateField(selectedBlock, 'title', $event)"
-          @update:sort-by="updateField(selectedBlock, 'sortBy', $event)"
-          @update:product-limit="
-            updateField(selectedBlock, 'productLimit', $event)
-          "
-          @update:card="updateField(selectedBlock, 'card', $event)"
-          @update:source-type="changeProductSource"
-        >
-          <template v-if="selectedBlock.source.type === 'filtered'">
-            <p v-if="categoryStatus === 'pending'" role="status">
-              Loading categories…
-            </p>
-            <div v-else-if="categoryStatus === 'error'" role="alert">
-              Could not load categories.
-              <button class="retry" type="button" @click="loadCategories()">
-                Try again
-              </button>
-            </div>
-            <EditorCategoryFilter
-              v-else-if="categories?.length"
-              :model-value="selectedBlock.source.categories"
-              :categories="categories"
-              @update:model-value="
-                updateField(selectedBlock.source, 'categories', $event)
-              "
-            />
-            <p v-else-if="categoryStatus === 'success'">
-              No categories available.
-            </p>
-            <div>
-              <UiCheckboxField
-                :model-value="selectedBlock.source.inStockOnly"
-                label="In stock only"
-                @update:model-value="
-                  updateField(selectedBlock.source, 'inStockOnly', $event)
-                "
-              />
-              <UiCheckboxField
-                :model-value="selectedBlock.source.onSaleOnly"
-                label="On sale only"
-                @update:model-value="
-                  updateField(selectedBlock.source, 'onSaleOnly', $event)
-                "
-              />
-            </div>
-          </template>
-          <EditorProductPicker
-            v-else-if="selectedBlock.source.type === 'manual'"
-            :model-value="selectedBlock.source.productIds"
-            :sort-by="selectedBlock.sortBy"
-            @update:model-value="
-              updateField(selectedBlock.source, 'productIds', $event)
-            "
-          />
-        </EditorProductListFields>
-        <EditorFieldGroup
-          v-else-if="selectedBlock.kind === 'announcement'"
-          title="Text"
-        >
-          <UiTextField
-            :model-value="selectedBlock.title"
-            label="Message"
-            placeholder="Enter an announcement"
-            :max-length="90"
-            @update:model-value="updateField(selectedBlock, 'title', $event)"
-          />
-        </EditorFieldGroup>
-        <EditorFieldGroup
-          v-else-if="selectedBlock.kind === 'quote'"
-          title="Text"
-        >
-          <UiTextField
-            :model-value="selectedBlock.title"
-            label="Quote"
-            placeholder="Enter a quote"
-            :rows="3"
-            :max-length="90"
-            @update:model-value="updateField(selectedBlock, 'title', $event)"
-          />
-          <UiTextField
-            :model-value="selectedBlock.author"
-            label="Author"
-            placeholder="Name and location"
-            :max-length="90"
-            @update:model-value="updateField(selectedBlock, 'author', $event)"
-          />
-        </EditorFieldGroup>
-        <EditorFaqFields
-          v-else-if="selectedBlock.kind === 'faq'"
-          :heading="selectedBlock.title"
-          :items="selectedBlock.items"
-          @update:heading="updateField(selectedBlock, 'title', $event)"
-          @edit="updateField"
-          @add="addFaqItem(selectedBlock)"
-          @remove="removeFaqItem(selectedBlock, $event)"
-        />
-        <template #design>
-          <EditorTextLayout
-            v-if="'textAlign' in selectedBlock"
-            :size-label="
-              selectedBlock.kind === 'quote' ? 'Quote size' : 'Heading size'
-            "
-            :text-align="selectedBlock.textAlign"
-            :heading-scale-percent="selectedBlock.headingScalePercent"
-            @update:text-align="updateField(selectedBlock, 'textAlign', $event)"
-            @update:heading-scale-percent="
-              updateField(selectedBlock, 'headingScalePercent', $event)
-            "
-          />
-          <EditorFieldGroup
-            v-if="selectedBlock.kind === 'hero' && selectedBlock.imageUrl"
-            title="Image overlay"
-          >
-            <UiPercentSlider
-              :model-value="selectedBlock.overlayOpacityPercent"
-              label="Opacity"
-              :min="0"
-              :max="100"
-              @update:model-value="
-                updateField(selectedBlock, 'overlayOpacityPercent', $event)
-              "
-            />
-          </EditorFieldGroup>
-          <EditorFieldGroup
-            v-else-if="
-              selectedBlock.kind === 'image-with-text' && selectedBlock.imageUrl
-            "
-            title="Image position"
-          >
-            <UiSegmentedControl
-              v-slot="{ option }"
-              :model-value="selectedBlock.imagePosition"
-              :options="imagePositions"
-              aria-label="Image position"
-              @update:model-value="
-                updateField(selectedBlock, 'imagePosition', $event)
-              "
-            >
-              {{ option === 'left' ? 'Left' : 'Right' }}
-            </UiSegmentedControl>
-          </EditorFieldGroup>
-          <EditorProductListDesign
-            v-else-if="selectedBlock.kind === 'product-list'"
-            :layout="selectedBlock.layout"
-            :products-per-row="selectedBlock.productsPerRow"
-            @update:layout="updateField(selectedBlock, 'layout', $event)"
-            @update:products-per-row="
-              updateField(selectedBlock, 'productsPerRow', $event)
-            "
-          />
-        </template>
-      </EditorInspector>
+      />
       <p v-else-if="status === 'success'" class="message">
         Select a layer to edit its settings.
       </p>
@@ -894,14 +565,10 @@ h2 {
   border-right: 1px solid var(--color-border);
 }
 
-.message,
-.hint {
+.message {
   color: var(--color-text-muted);
   font-size: 13px;
   line-height: 19px;
-}
-
-.message {
   margin-top: 20px;
 }
 

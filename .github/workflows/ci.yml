@@ -42,3 +42,7 @@ jobs:
             http://127.0.0.1:3100/)
           test "$status" = 200
           grep -Eq '<h2[^>]*>Winter Blend</h2>' "$RUNNER_TEMP/home.html"
+
+          missing=$(curl --silent --max-time 5 --output /dev/null \
+            --write-out '%{http_code}' http://127.0.0.1:3100/missing)
+          test "$missing" = 404
