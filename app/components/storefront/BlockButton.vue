@@ -21,8 +21,9 @@ const buttonVisible = computed(() =>
 </script>
 
 <template>
-  <span
+  <StorefrontAction
     v-if="buttonVisible"
+    :action="block.buttonAction"
     class="action"
     :style="{
       backgroundColor: block.textColor,
@@ -30,7 +31,7 @@ const buttonVisible = computed(() =>
     }"
   >
     {{ block.buttonLabel }}
-  </span>
+  </StorefrontAction>
 </template>
 
 <style scoped>

@@ -28,7 +28,11 @@ defineProps<{
       </p>
     </div>
     <ul v-if="links.length">
-      <li v-for="link in links" :key="link.id">{{ link.label }}</li>
+      <li v-for="link in links" :key="link.id">
+        <StorefrontAction :action="link.action">{{
+          link.label
+        }}</StorefrontAction>
+      </li>
     </ul>
     <p v-if="settings.copyright.trim()" class="copyright">
       {{ settings.copyright }}

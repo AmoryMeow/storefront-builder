@@ -7,6 +7,7 @@ import type {
 import type { AreaKind, LayerTarget } from '~/types/layer'
 import { areaTypes, blockTypes } from '~/data/blockTypes'
 import type { Device } from '~/types/device'
+import { blockTargetKey } from '~/types/navigation'
 
 const props = defineProps<{
   ready: boolean
@@ -33,6 +34,12 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 const canvas = useTemplateRef('canvas')
 let editorScrollTop = 0
 let editorDevice = props.device
+
+function blockElementId(id: string) {
+  return `canvas-block-${id}`
+}
+
+provide(blockTargetKey, (id) => (props.preview ? blockElementId(id) : null))
 
 watch(
   () => props.preview,
@@ -88,7 +95,8 @@ watch(
       </template>
       <template #default="{ block }">
         <EditorCanvasFrame
-          :id="`canvas-block-${block.id}`"
+          :id="blockElementId(block.id)"
+          :tabindex="preview ? -1 : undefined"
           class="block"
           :preview="preview"
           :class="{ compact: block.kind === 'announcement' }"
@@ -165,5 +173,10 @@ watch(
 .preview .sheet {
   min-height: 100%;
   box-shadow: none;
+}
+
+.preview .block:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 </style>

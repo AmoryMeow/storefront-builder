@@ -11,6 +11,7 @@ defineProps<{
 
 const menuId = useId()
 const menuOpen = ref(false)
+const menuButton = useTemplateRef('menuButton')
 const logo = useTemplateRef('logo')
 const logoFailed = ref(false)
 
@@ -22,6 +23,7 @@ function closeMenu(event: KeyboardEvent) {
   if (!menuOpen.value) return
   event.stopPropagation()
   menuOpen.value = false
+  menuButton.value?.focus()
 }
 </script>
 
@@ -47,18 +49,9 @@ function closeMenu(event: KeyboardEvent) {
       />
       <span v-if="settings.showStoreName">{{ store?.name }}</span>
     </div>
-    <ul v-if="links.length" :id="menuId" :class="{ expanded: menuOpen }">
-      <li v-for="link in links" :key="link.id">{{ link.label }}</li>
-    </ul>
-    <ShoppingBag
-      v-if="settings.showCart"
-      class="bag"
-      :size="21"
-      role="img"
-      aria-label="Shopping bag"
-    />
     <button
       v-if="links.length"
+      ref="menuButton"
       type="button"
       :aria-controls="menuId"
       :aria-expanded="menuOpen"
@@ -68,6 +61,20 @@ function closeMenu(event: KeyboardEvent) {
       <X v-if="menuOpen" :size="22" />
       <Menu v-else :size="22" />
     </button>
+    <ul v-if="links.length" :id="menuId" :class="{ expanded: menuOpen }">
+      <li v-for="link in links" :key="link.id">
+        <StorefrontAction :action="link.action" @activate="menuOpen = false">
+          {{ link.label }}
+        </StorefrontAction>
+      </li>
+    </ul>
+    <ShoppingBag
+      v-if="settings.showCart"
+      class="bag"
+      :size="21"
+      role="img"
+      aria-label="Shopping bag"
+    />
   </header>
 </template>
 
@@ -146,7 +153,7 @@ button {
 }
 
 @container (width > 600px) {
-  .centered .brand:empty + ul {
+  .centered .brand:empty ~ ul {
     grid-area: 1 / 2;
   }
 }
@@ -188,6 +195,7 @@ button {
 
   button {
     display: grid;
+    order: 1;
     place-items: center;
     width: 40px;
     height: 40px;
@@ -205,7 +213,7 @@ button {
 
   ul.expanded {
     display: grid;
-    order: 1;
+    order: 2;
     flex-basis: 100%;
     padding: 8px 0;
     font-size: 15px;
