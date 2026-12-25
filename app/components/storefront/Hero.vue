@@ -68,7 +68,8 @@ watch(photo, updateImageLayout)
 img {
   position: absolute;
   inset: 0;
-  place-self: stretch;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: 65% center;
 }
@@ -76,7 +77,6 @@ img {
 img.square {
   left: auto;
   width: 45%;
-  height: 100%;
   object-position: center;
   mask-image: none;
 }
