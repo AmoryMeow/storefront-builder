@@ -69,15 +69,22 @@ const {
   removeLink,
   moveLink,
 } = useInspectorFields(editor, history)
-const showRemovalNotice = ref(false)
+const demoVersion = ref(0)
+const notice = ref<'removed' | 'reset' | null>(null)
 const undoButton = useTemplateRef('undoButton')
 
 watchEffect((onCleanup) => {
-  if (!showRemovalNotice.value) return
+  if (!notice.value) return
+  if (notice.value === 'reset') {
+    const timeout = setTimeout(() => {
+      notice.value = null
+    }, 3000)
+    onCleanup(() => clearTimeout(timeout))
+  }
   const stop = watch(
     [header, blocks, footer],
     () => {
-      showRemovalNotice.value = false
+      notice.value = null
     },
     { deep: true, flush: 'sync' },
   )
@@ -118,6 +125,17 @@ function insertBlock(kind: StorefrontBlock['kind']) {
   revealSelection()
 }
 
+function resetDemo() {
+  const source = storefront.value
+  if (!source) return
+
+  history.edit(() => editor.loadStorefront(source))
+  cart.clear()
+  demoVersion.value++
+  closePanel()
+  notice.value = 'reset'
+}
+
 function reorderBlock(id: string, targetIndex: number) {
   blockActions.move(id, targetIndex)
   if (id === selectedBlockId.value) scrollToBlock(id)
@@ -131,7 +149,7 @@ function duplicateSelectedBlock() {
 async function removeSelectedBlock() {
   if (!blockActions.remove()) return
 
-  showRemovalNotice.value = true
+  notice.value = 'removed'
   if (selectedBlockId.value) return revealSelection()
 
   closePanel()
@@ -171,7 +189,7 @@ function isTextInput(target: EventTarget | null) {
 
 function togglePreview() {
   closePanel()
-  showRemovalNotice.value = false
+  notice.value = null
   catalogTrigger = null
   previewPage.value = preview.value ? null : 'storefront'
   document.getElementById('preview-toggle')?.focus()
@@ -212,7 +230,7 @@ function handleShortcut(event: KeyboardEvent) {
 }
 
 function dismissRemoval() {
-  showRemovalNotice.value = false
+  notice.value = null
   focusSelection()
 }
 
@@ -326,6 +344,7 @@ onMounted(() => {
         </div>
         <EditorLayers
           v-else-if="storefront"
+          :key="demoVersion"
           :header="header"
           :footer="footer"
           :selected-area="selectedArea"
@@ -336,6 +355,10 @@ onMounted(() => {
           @select="selectLayer"
           @toggle-area="blockActions.toggleAreaVisibility"
           @toggle-visibility="blockActions.toggleVisibility"
+        />
+        <EditorResetDemo
+          v-if="status === 'success' && storefront"
+          @confirm="resetDemo"
         />
       </template>
       <EditorBlockPicker v-else-if="panel.id === 'add'" @add="insertBlock" />
@@ -663,6 +686,7 @@ onMounted(() => {
     </aside>
 
     <EditorCanvas
+      :key="demoVersion"
       class="workspace"
       :class="{ covered: previewPage === 'catalog' }"
       :preview="preview"
@@ -699,7 +723,12 @@ onMounted(() => {
       @view="cartOpen = true"
     />
 
-    <div v-if="showRemovalNotice" class="notice" :inert="activePanel !== null">
+    <div v-if="notice === 'reset'" class="notice" role="status">Demo reset</div>
+    <div
+      v-else-if="notice === 'removed'"
+      class="notice"
+      :inert="activePanel !== null"
+    >
       <span role="status">Block removed</span>
       <button
         ref="undoButton"
@@ -787,6 +816,7 @@ onMounted(() => {
   place-self: end center;
   display: flex;
   align-items: center;
+  min-height: 40px;
   gap: 8px;
   margin-bottom: 20px;
   padding: 4px 6px 4px 16px;
@@ -835,6 +865,8 @@ h2 {
 }
 
 .layers {
+  display: flex;
+  flex-direction: column;
   grid-area: layers;
   border-right: 1px solid var(--color-border);
 }
@@ -878,8 +910,11 @@ nav {
     grid-template-areas: 'toolbar' 'canvas' 'dock';
   }
 
-  aside {
+  aside:not(.open) {
     display: none;
+  }
+
+  aside {
     position: absolute;
     inset-block: 0;
     max-width: 320px;
@@ -888,8 +923,11 @@ nav {
   }
 
   aside.open {
-    display: block;
     grid-area: canvas;
+  }
+
+  .add.open {
+    display: block;
   }
 
   .layers,

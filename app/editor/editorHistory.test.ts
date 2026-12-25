@@ -141,6 +141,35 @@ describe('editor history', () => {
     expect(history.canRedo.value).toBe(false)
   })
 
+  it('undoes the reset to the original storefront in one step', () => {
+    const { editor, history, rename } = setup()
+    const source = createDemoStorefront()
+    rename('New arrivals')
+    history.edit(() => {
+      const header = editor.header.value
+      assert(header)
+      header.hidden = true
+      editor.selectedBlockId.value = 'products-coffee'
+      editor.changeProductSource('manual')
+    })
+    const edited = editor.createSnapshot()
+
+    history.edit(() => editor.loadStorefront(source))
+    const reset = editor.createSnapshot()
+    expect(reset).toEqual({
+      header: source.header,
+      blocks: source.blocks,
+      footer: source.footer,
+      selection: null,
+      savedSources: {},
+    })
+
+    history.undo()
+    expect(editor.createSnapshot()).toEqual(edited)
+    history.redo()
+    expect(editor.createSnapshot()).toEqual(reset)
+  })
+
   it('clears both stacks when loading another storefront', () => {
     const { editor, history, rename } = setup()
     rename('First')
