@@ -104,7 +104,8 @@ dialog {
   margin: 0 auto;
   padding: 0;
   border: 0;
-  overflow: hidden;
+  /* Focusing the close button must not scroll the panel during its entrance. */
+  overflow: clip;
   background: transparent;
   color: #281c15;
   container-type: inline-size;
