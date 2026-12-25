@@ -1,13 +1,15 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   label: string
   title?: string
   selected: boolean
+  preview: boolean
 }>()
 
 const emit = defineEmits<{ select: [] }>()
 
 function select(event: MouseEvent) {
+  if (props.preview) return
   if (event.target instanceof Element && event.target.closest('button, a'))
     return
   emit('select')
@@ -15,8 +17,12 @@ function select(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="frame" :class="{ selected }" @click="select">
+  <div
+    :class="{ frame: !preview, selected: !preview && selected }"
+    @click="select"
+  >
     <button
+      v-if="!preview"
       class="label"
       type="button"
       :aria-label="`Select ${title || label}`"

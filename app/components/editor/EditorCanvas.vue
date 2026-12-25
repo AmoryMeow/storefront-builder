@@ -10,6 +10,7 @@ import type { Device } from '~/types/device'
 
 const props = defineProps<{
   ready: boolean
+  preview: boolean
   device: Device
   header: StorefrontHeader | null
   blocks: StorefrontBlock[]
@@ -29,10 +30,30 @@ const deviceWidths = {
 } satisfies Record<Device, number>
 
 const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
+const canvas = useTemplateRef('canvas')
+let editorScrollTop = 0
+let editorDevice = props.device
+
+watch(
+  () => props.preview,
+  async (preview) => {
+    if (preview) {
+      editorScrollTop = canvas.value?.scrollTop ?? 0
+      editorDevice = props.device
+    }
+    await nextTick()
+    canvas.value?.scrollTo({ top: preview ? 0 : editorScrollTop })
+    if (!preview && editorDevice !== props.device) {
+      canvas.value?.querySelector('.frame.selected')?.scrollIntoView({
+        block: 'nearest',
+      })
+    }
+  },
+)
 </script>
 
 <template>
-  <main class="canvas">
+  <main ref="canvas" class="canvas" :class="{ preview }">
     <StorefrontRenderer
       v-if="ready"
       class="sheet"
@@ -45,15 +66,19 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
         <EditorCanvasFrame
           id="canvas-block-header"
           class="header"
+          :preview="preview"
           :label="areaTypes.header.label"
           :selected="selectedArea === 'header'"
           @select="emit('select', { kind: 'header' })"
         >
-          <StorefrontHeader v-bind="settings" />
+          <StorefrontHeader
+            :key="preview ? 'preview' : 'editor'"
+            v-bind="settings"
+          />
         </EditorCanvasFrame>
       </template>
       <template #empty>
-        <p class="empty" role="status">
+        <p v-if="!preview" class="empty" role="status">
           {{
             blocks.length
               ? 'All blocks are hidden. Show a block in Layers to preview it.'
@@ -65,6 +90,7 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
         <EditorCanvasFrame
           :id="`canvas-block-${block.id}`"
           class="block"
+          :preview="preview"
           :class="{ compact: block.kind === 'announcement' }"
           :label="blockTypes[block.kind].label"
           :title="block.title"
@@ -78,6 +104,7 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
         <EditorCanvasFrame
           id="canvas-block-footer"
           class="footer"
+          :preview="preview"
           :label="areaTypes.footer.label"
           :selected="selectedArea === 'footer'"
           @select="emit('select', { kind: 'footer' })"
@@ -128,5 +155,15 @@ const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
   .canvas {
     padding-inline: 10px;
   }
+}
+
+.preview {
+  padding: 0;
+  background-image: none;
+}
+
+.preview .sheet {
+  min-height: 100%;
+  box-shadow: none;
 }
 </style>

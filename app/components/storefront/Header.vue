@@ -17,6 +17,12 @@ const logoFailed = ref(false)
 watch(logo, (image) => {
   logoFailed.value = Boolean(image?.complete && !image.naturalWidth)
 })
+
+function closeMenu(event: KeyboardEvent) {
+  if (!menuOpen.value) return
+  event.stopPropagation()
+  menuOpen.value = false
+}
 </script>
 
 <template>
@@ -27,7 +33,7 @@ watch(logo, (image) => {
       color: settings.textColor,
       backgroundColor: settings.backgroundColor,
     }"
-    @keydown.esc="menuOpen = false"
+    @keydown.esc="closeMenu"
   >
     <div class="brand">
       <img

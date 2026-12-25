@@ -17,6 +17,7 @@ const panels = [
 type PanelId = (typeof panels)[number]['id']
 
 const device = ref<Device>('Desktop')
+const preview = ref(false)
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
 const storeProfile = useCachedStoreProfile()
@@ -151,8 +152,19 @@ function isTextInput(target: EventTarget | null) {
   )
 }
 
-function handleHistoryShortcut(event: KeyboardEvent) {
+function togglePreview() {
+  closePanel()
+  showRemovalNotice.value = false
+  preview.value = !preview.value
+  document.getElementById('preview-toggle')?.focus()
+}
+
+function handleShortcut(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || event.altKey) return
+  if (preview.value) {
+    if (event.key === 'Escape') togglePreview()
+    return
+  }
   if (!event.ctrlKey && !event.metaKey) return
   if (isTextInput(event.target)) return
 
@@ -226,10 +238,10 @@ onMounted(() => {
   }
 
   narrowScreen.addEventListener('change', resetPanel)
-  window.addEventListener('keydown', handleHistoryShortcut)
+  window.addEventListener('keydown', handleShortcut)
   onBeforeUnmount(() => {
     narrowScreen.removeEventListener('change', resetPanel)
-    window.removeEventListener('keydown', handleHistoryShortcut)
+    window.removeEventListener('keydown', handleShortcut)
   })
 })
 </script>
@@ -241,12 +253,16 @@ onMounted(() => {
       class="toolbar"
       :can-undo="canUndo"
       :can-redo="canRedo"
+      :preview="preview"
+      :can-preview="status === 'success'"
+      @toggle-preview="togglePreview"
       @undo="applyHistory('undo')"
       @redo="applyHistory('redo')"
     />
 
     <aside
       v-for="panel in panels"
+      v-show="!preview"
       :id="panel.id"
       :key="panel.id"
       :class="[panel.id, { open: activePanel === panel.id }]"
@@ -614,6 +630,7 @@ onMounted(() => {
 
     <EditorCanvas
       class="workspace"
+      :preview="preview"
       :ready="status === 'success'"
       :device="device"
       :header="header"
@@ -647,7 +664,7 @@ onMounted(() => {
       @click="closePanel"
     />
 
-    <nav aria-label="Editor panels">
+    <nav v-if="!preview" aria-label="Editor panels">
       <button
         v-for="panel in panels"
         :id="`${panel.id}-toggle`"
@@ -684,6 +701,10 @@ onMounted(() => {
 
 .workspace {
   grid-area: canvas;
+}
+
+.workspace.preview {
+  grid-area: 2 / 1 / -1 / -1;
 }
 
 .notice {
