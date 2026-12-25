@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Download,
   Eye,
   Monitor,
   Redo2,
@@ -16,12 +17,14 @@ const props = defineProps<{
   canRedo: boolean
   preview: boolean
   canPreview: boolean
+  canExport: boolean
 }>()
 
 const emit = defineEmits<{
   undo: []
   redo: []
   togglePreview: []
+  export: []
 }>()
 
 const device = defineModel<Device>('device', { required: true })
@@ -100,6 +103,18 @@ const deviceIcons = {
         </button>
       </div>
       <button
+        v-if="!preview"
+        type="button"
+        class="export"
+        aria-label="Export JSON"
+        title="Export JSON"
+        :disabled="!canExport"
+        @click="emit('export')"
+      >
+        <Download :size="17" aria-hidden="true" />
+        <span>Export</span>
+      </button>
+      <button
         id="preview-toggle"
         type="button"
         class="preview-toggle"
@@ -169,6 +184,18 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.export {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+  font-weight: 550;
+}
+
 .preview-toggle {
   display: flex;
   justify-content: center;
@@ -198,6 +225,15 @@ button:focus-visible {
   button {
     width: 44px;
     height: 44px;
+  }
+
+  .export {
+    width: 44px;
+    padding: 0;
+  }
+
+  .export span {
+    display: none;
   }
 }
 

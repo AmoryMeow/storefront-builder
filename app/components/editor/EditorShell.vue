@@ -3,8 +3,10 @@ import { Layers, Plus, Settings2, X } from '@lucide/vue'
 import {
   areaLayouts,
   imagePositions,
+  type Storefront,
   type StorefrontBlock,
 } from '#shared/types/storefront'
+import { downloadStorefront } from '~/editor/downloadStorefront'
 import { cartKey } from '~/types/cart'
 import { deviceWidths, type Device } from '~/types/device'
 import { layerKey, type LayerTarget } from '~/types/layer'
@@ -54,6 +56,20 @@ const {
   selectedBlock,
 } = editor
 const selectedKey = computed(() => selection.value && layerKey(selection.value))
+const exportConfig = computed<Storefront | null>(() => {
+  const source = storefront.value
+  const currentHeader = header.value
+  const currentFooter = footer.value
+  if (status.value !== 'success' || !source || !currentHeader || !currentFooter)
+    return null
+
+  return {
+    storeId: source.storeId,
+    header: currentHeader,
+    blocks: blocks.value,
+    footer: currentFooter,
+  }
+})
 const areaSettings = computed(
   () => selectedArea.value && editor[selectedArea.value].value,
 )
@@ -134,6 +150,10 @@ function resetDemo() {
   demoVersion.value++
   closePanel()
   notice.value = 'reset'
+}
+
+function exportStorefront() {
+  if (exportConfig.value) downloadStorefront(exportConfig.value)
 }
 
 function reorderBlock(id: string, targetIndex: number) {
@@ -307,9 +327,11 @@ onMounted(() => {
       :can-redo="canRedo"
       :preview="preview"
       :can-preview="status === 'success'"
+      :can-export="!!exportConfig"
       @toggle-preview="togglePreview"
       @undo="applyHistory('undo')"
       @redo="applyHistory('redo')"
+      @export="exportStorefront"
     />
 
     <aside
