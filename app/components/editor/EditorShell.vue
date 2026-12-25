@@ -24,8 +24,8 @@ const previewPage = ref<'storefront' | 'catalog' | null>(null)
 const preview = computed(() => previewPage.value !== null)
 let catalogTrigger: HTMLElement | null = null
 const activePanel = ref<PanelId | null>(null)
-const { data: storefront, status, refresh } = await useFetch('/api/storefront')
-const storeProfile = useCachedStoreProfile()
+const [{ data: storefront, status, refresh }, { data: storeProfile }] =
+  await Promise.all([useFetch('/api/storefront'), useStoreProfile()])
 const { data: products } = useProductCatalog({ immediate: false })
 const cart = useCart(products)
 const cartOpen = ref(false)
@@ -323,6 +323,7 @@ onMounted(() => {
     <EditorToolbar
       v-model:device="device"
       class="toolbar"
+      :store-name="storeProfile?.name"
       :can-undo="canUndo"
       :can-redo="canRedo"
       :preview="preview"
@@ -924,9 +925,14 @@ nav {
   display: none;
 }
 
+@media (max-width: 1040px) {
+  .editor {
+    --toolbar-height: 103px;
+  }
+}
+
 @media (max-width: 960px) {
   .editor {
-    --toolbar-height: 60px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: var(--toolbar-height) minmax(0, 1fr) auto;
     grid-template-areas: 'toolbar' 'canvas' 'dock';
@@ -1011,12 +1017,6 @@ nav {
 
   button:focus-visible {
     outline: 2px solid var(--color-primary);
-  }
-}
-
-@media (max-width: 640px) {
-  .editor {
-    --toolbar-height: 103px;
   }
 }
 

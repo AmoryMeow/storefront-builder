@@ -45,7 +45,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
+  min-height: var(--segment-min-height, 32px);
   padding: 0 var(--segment-padding, 14px);
   border-radius: 7px;
   color: var(--color-text-muted);
