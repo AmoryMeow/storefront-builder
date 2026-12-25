@@ -6,8 +6,8 @@ import type {
 } from '#shared/types/storefront'
 import type { AreaKind, LayerTarget } from '~/types/layer'
 import { areaTypes, blockTypes } from '~/data/blockTypes'
-import type { Device } from '~/types/device'
-import { blockTargetKey } from '~/types/navigation'
+import { deviceWidths, type Device } from '~/types/device'
+import { navigationKey } from '~/types/navigation'
 
 const props = defineProps<{
   ready: boolean
@@ -22,13 +22,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [target: LayerTarget]
+  openCatalog: []
 }>()
-
-const deviceWidths = {
-  Desktop: 1160,
-  Tablet: 700,
-  Mobile: 390,
-} satisfies Record<Device, number>
 
 const previewMaxWidth = computed(() => `${deviceWidths[props.device]}px`)
 const canvas = useTemplateRef('canvas')
@@ -39,7 +34,14 @@ function blockElementId(id: string) {
   return `canvas-block-${id}`
 }
 
-provide(blockTargetKey, (id) => (props.preview ? blockElementId(id) : null))
+provide(
+  navigationKey,
+  computed(() =>
+    props.preview
+      ? { blockTarget: blockElementId, openCatalog: () => emit('openCatalog') }
+      : null,
+  ),
+)
 
 watch(
   () => props.preview,

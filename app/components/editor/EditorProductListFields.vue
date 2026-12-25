@@ -2,6 +2,7 @@
 import type { ProductSort, ProductSource } from '#shared/types/product'
 import type { ProductCardSettings } from '#shared/types/storefront'
 import { hasProductCardText } from '#shared/utils/productCardSettings'
+import { productSortLabels } from '~/data/productSortLabels'
 
 const heading = defineModel<string>('heading', { required: true })
 const sourceType = defineModel<ProductSource['type']>('sourceType', {
@@ -40,13 +41,6 @@ const sourceLabels = {
   filtered: 'Filtered',
   manual: 'Manual',
 }
-const sortLabels = {
-  default: 'Default',
-  'price-asc': 'Price, low to high',
-  'price-desc': 'Price, high to low',
-  'name-asc': 'Name, A to Z',
-  'name-desc': 'Name, Z to A',
-} satisfies Record<ProductSort, string>
 const sourceLabelId = useId()
 const limitId = useId()
 
@@ -85,7 +79,7 @@ function updateProductLimit(event: Event) {
       Sort by
       <select v-model="sortBy">
         <option
-          v-for="(label, value) in sortLabels"
+          v-for="(label, value) in productSortLabels"
           :key="value"
           :value="value"
         >

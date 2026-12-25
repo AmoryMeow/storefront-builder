@@ -1,4 +1,10 @@
-import type { InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey } from 'vue'
 
-export const blockTargetKey: InjectionKey<(blockId: string) => string | null> =
-  Symbol('blockTarget')
+interface StorefrontNavigation {
+  blockTarget: (blockId: string) => string
+  openCatalog: () => void
+}
+
+export const navigationKey: InjectionKey<
+  ComputedRef<StorefrontNavigation | null>
+> = Symbol('storefrontNavigation')

@@ -19,9 +19,9 @@ watch(logo, (image) => {
   logoFailed.value = Boolean(image?.complete && !image.naturalWidth)
 })
 
-function closeMenu(event: KeyboardEvent) {
+function closeMenu(event?: KeyboardEvent) {
   if (!menuOpen.value) return
-  event.stopPropagation()
+  event?.stopPropagation()
   menuOpen.value = false
   menuButton.value?.focus()
 }
@@ -52,6 +52,7 @@ function closeMenu(event: KeyboardEvent) {
     <button
       v-if="links.length"
       ref="menuButton"
+      class="menu-toggle"
       type="button"
       :aria-controls="menuId"
       :aria-expanded="menuOpen"
@@ -63,7 +64,7 @@ function closeMenu(event: KeyboardEvent) {
     </button>
     <ul v-if="links.length" :id="menuId" :class="{ expanded: menuOpen }">
       <li v-for="link in links" :key="link.id">
-        <StorefrontAction :action="link.action" @activate="menuOpen = false">
+        <StorefrontAction :action="link.action" @activate="closeMenu">
           {{ link.label }}
         </StorefrontAction>
       </li>
@@ -122,7 +123,7 @@ ul {
   font-weight: 520;
 }
 
-button {
+.menu-toggle {
   display: none;
   background: transparent;
   border: 0;
@@ -193,7 +194,7 @@ button {
     height: 32px;
   }
 
-  button {
+  .menu-toggle {
     display: grid;
     order: 1;
     place-items: center;
@@ -202,7 +203,7 @@ button {
     margin-right: -8px;
   }
 
-  .centered button {
+  .centered .menu-toggle {
     grid-area: 1 / 1;
     margin: 0 0 0 -8px;
   }

@@ -5,7 +5,7 @@ import {
   imagePositions,
   type StorefrontBlock,
 } from '#shared/types/storefront'
-import type { Device } from '~/types/device'
+import { deviceWidths, type Device } from '~/types/device'
 import { layerKey, type LayerTarget } from '~/types/layer'
 
 const panels = [
@@ -17,7 +17,9 @@ const panels = [
 type PanelId = (typeof panels)[number]['id']
 
 const device = ref<Device>('Desktop')
-const preview = ref(false)
+const previewPage = ref<'storefront' | 'catalog' | null>(null)
+const preview = computed(() => previewPage.value !== null)
+let catalogTrigger: HTMLElement | null = null
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
 const storeProfile = useCachedStoreProfile()
@@ -155,14 +157,30 @@ function isTextInput(target: EventTarget | null) {
 function togglePreview() {
   closePanel()
   showRemovalNotice.value = false
-  preview.value = !preview.value
+  catalogTrigger = null
+  previewPage.value = preview.value ? null : 'storefront'
   document.getElementById('preview-toggle')?.focus()
+}
+
+function openCatalog() {
+  const active = document.activeElement
+  catalogTrigger = active instanceof HTMLElement ? active : null
+  previewPage.value = 'catalog'
+}
+
+async function backToStorefront() {
+  previewPage.value = 'storefront'
+  await nextTick()
+  catalogTrigger?.focus({ preventScroll: true })
+  catalogTrigger = null
 }
 
 function handleShortcut(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || event.altKey) return
   if (preview.value) {
-    if (event.key === 'Escape') togglePreview()
+    if (event.key !== 'Escape') return
+    if (previewPage.value === 'catalog') backToStorefront()
+    else togglePreview()
     return
   }
   if (!event.ctrlKey && !event.metaKey) return
@@ -630,6 +648,7 @@ onMounted(() => {
 
     <EditorCanvas
       class="workspace"
+      :class="{ covered: previewPage === 'catalog' }"
       :preview="preview"
       :ready="status === 'success'"
       :device="device"
@@ -638,9 +657,16 @@ onMounted(() => {
       :footer="footer"
       :selected-area="selectedArea"
       :selected-block-id="selectedBlockId"
-      :inert="activePanel !== null"
+      :inert="activePanel !== null || previewPage === 'catalog'"
       @select="selectCanvasLayer"
+      @open-catalog="openCatalog"
     />
+    <main v-if="previewPage === 'catalog'" class="workspace preview catalog">
+      <StorefrontCatalog
+        :style="{ maxWidth: `${deviceWidths[device]}px` }"
+        @back="backToStorefront"
+      />
+    </main>
 
     <div v-if="showRemovalNotice" class="notice" :inert="activePanel !== null">
       <span role="status">Block removed</span>
@@ -705,6 +731,15 @@ onMounted(() => {
 
 .workspace.preview {
   grid-area: 2 / 1 / -1 / -1;
+}
+
+.workspace.covered {
+  visibility: hidden;
+}
+
+.catalog {
+  overflow: auto;
+  background: var(--color-canvas);
 }
 
 .notice {

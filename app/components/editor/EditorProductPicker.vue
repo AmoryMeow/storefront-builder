@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
 import type { ProductSort } from '#shared/types/product'
+import { searchProducts } from '#shared/utils/searchProducts'
 
 defineProps<{
   sortBy: ProductSort
@@ -14,13 +15,9 @@ const {
 } = useProductCatalog({ immediate: false })
 const labelId = useId()
 const search = ref('')
-const matchingProducts = computed(() => {
-  const query = search.value.trim().toLowerCase()
-  const catalog = products.value ?? []
-  if (!query) return catalog
-
-  return catalog.filter((product) => product.name.toLowerCase().includes(query))
-})
+const matchingProducts = computed(() =>
+  searchProducts(products.value ?? [], search.value),
+)
 
 function clearSearch(event: KeyboardEvent) {
   if (!search.value) return

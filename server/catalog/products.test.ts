@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { searchProducts } from '../../shared/utils/searchProducts'
 import { selectProducts } from '../../shared/utils/selectProducts'
 import { sortProducts } from '../../shared/utils/sortProducts'
 import { products } from '../mocks/products'
@@ -69,6 +70,25 @@ describe('catalog filters', () => {
     { storeId: 'other-store' },
   ])('rejects invalid query %j', (query) => {
     expect(productQuery.safeParse(query).success).toBe(false)
+  })
+})
+
+describe('product search', () => {
+  it('returns the original selection for a blank query', () => {
+    expect(searchProducts(products, '   ')).toBe(products)
+  })
+
+  it('matches names across selected categories and keeps results sortable', () => {
+    const selection = queryProducts({ category: ['mugs', 'brewers'] })
+    const matches = searchProducts(selection, '  GlAsS ')
+    expect(
+      sortProducts(matches, 'name-asc').map((product) => product.name),
+    ).toEqual([
+      'Double Wall Glass Mug',
+      'Glass French Press',
+      'Glass Pour-Over Dripper',
+    ])
+    expect(searchProducts(selection, 'Winter Blend')).toEqual([])
   })
 })
 
