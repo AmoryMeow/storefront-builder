@@ -1,10 +1,10 @@
 import { assert, describe, expect, it } from 'vitest'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { removeBlock } from './removeBlock'
 
 describe('removeBlock', () => {
   it('removes the selected block and selects the next one', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const removal = removeBlock(blocks, 'products-coffee')
     assert.isNotNull(removal)
     expect(removal.selectedId).toBe('products-essentials')
@@ -15,7 +15,7 @@ describe('removeBlock', () => {
   })
 
   it('skips hidden blocks in either direction', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const coffee = blocks[1]
     assert.isDefined(coffee)
     coffee.hidden = true
@@ -29,7 +29,7 @@ describe('removeBlock', () => {
   })
 
   it('clears selection when only hidden blocks remain', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     for (const block of blocks) block.hidden = block.id !== 'products-coffee'
 
     expect(removeBlock(blocks, 'products-coffee')?.selectedId).toBeNull()
@@ -37,7 +37,7 @@ describe('removeBlock', () => {
   })
 
   it('clears selection when removing the only block', () => {
-    const blocks = createDemoStorefront().blocks.slice(0, 1)
+    const blocks = createEditorFixture().blocks.slice(0, 1)
     const removal = removeBlock(blocks, 'hero-1')
     assert.isNotNull(removal)
     expect(removal.selectedId).toBeNull()
@@ -45,8 +45,8 @@ describe('removeBlock', () => {
   })
 
   it('leaves the list unchanged when the block is missing', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     expect(removeBlock(blocks, 'missing')).toBeNull()
-    expect(blocks).toEqual(createDemoStorefront().blocks)
+    expect(blocks).toEqual(createEditorFixture().blocks)
   })
 })

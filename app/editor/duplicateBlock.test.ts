@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { duplicateBlock } from './duplicateBlock'
 
 describe('duplicateBlock', () => {
   it('inserts a copy after the original with a fresh ID each time', () => {
-    const blocks = reactive(createDemoStorefront().blocks)
+    const blocks = reactive(createEditorFixture().blocks)
     const first = duplicateBlock(blocks, 'hero-1')
     const second = duplicateBlock(blocks, 'hero-1')
 
@@ -21,7 +21,7 @@ describe('duplicateBlock', () => {
   })
 
   it('keeps filters and card settings independent when copying the last block', () => {
-    const blocks = reactive(createDemoStorefront().blocks)
+    const blocks = reactive(createEditorFixture().blocks)
     const id = duplicateBlock(blocks, 'products-essentials')
     const copy = blocks.at(-1)
     const original = blocks.at(-2)
@@ -42,7 +42,7 @@ describe('duplicateBlock', () => {
   })
 
   it('preserves manual order without sharing the product IDs', () => {
-    const blocks = reactive(createDemoStorefront().blocks)
+    const blocks = reactive(createEditorFixture().blocks)
     const original = blocks[1]
     if (original?.kind !== 'product-list')
       throw new Error('Expected a product list')
@@ -62,8 +62,8 @@ describe('duplicateBlock', () => {
   })
 
   it('leaves the list unchanged when the block is missing', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     expect(duplicateBlock(blocks, 'missing')).toBeNull()
-    expect(blocks).toEqual(createDemoStorefront().blocks)
+    expect(blocks).toEqual(createEditorFixture().blocks)
   })
 })

@@ -1,6 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import { isCompleteFaqItem } from '../../shared/utils/isCompleteFaqItem'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { useBlockActions } from '../composables/useBlockActions'
 import { useEditorHistory } from '../composables/useEditorHistory'
 import { useEditorState } from '../composables/useEditorState'
@@ -8,7 +8,7 @@ import { useInspectorFields } from '../composables/useInspectorFields'
 
 function setup() {
   const editor = useEditorState()
-  editor.loadStorefront(createDemoStorefront())
+  editor.loadStorefront(createEditorFixture())
   editor.selectedBlockId.value = 'hero-1'
   const history = useEditorHistory(editor)
   const fields = useInspectorFields(editor, history)

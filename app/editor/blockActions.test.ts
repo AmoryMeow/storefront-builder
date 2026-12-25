@@ -1,12 +1,12 @@
 import { assert, describe, expect, it } from 'vitest'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { useBlockActions } from '../composables/useBlockActions'
 import { useEditorHistory } from '../composables/useEditorHistory'
 import { useEditorState } from '../composables/useEditorState'
 
 function setup() {
   const editor = useEditorState()
-  editor.loadStorefront(createDemoStorefront())
+  editor.loadStorefront(createEditorFixture())
   const history = useEditorHistory(editor)
   const actions = useBlockActions(editor, history)
   return { editor, history, actions }
@@ -62,7 +62,7 @@ describe('block actions', () => {
 
   it('selects the remaining area and clears selection when both are hidden', () => {
     const { editor, actions, history } = setup()
-    editor.loadStorefront({ ...createDemoStorefront(), blocks: [] })
+    editor.loadStorefront({ ...createEditorFixture(), blocks: [] })
     editor.selection.value = { kind: 'header' }
     actions.toggleAreaVisibility('header')
     expect(editor.selectedArea.value).toBe('footer')

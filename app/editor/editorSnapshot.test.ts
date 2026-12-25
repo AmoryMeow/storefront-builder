@@ -1,11 +1,11 @@
 import { assert, describe, expect, it } from 'vitest'
 import { isReactive, reactive } from 'vue'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { useEditorState } from '../composables/useEditorState'
 
 function createEditor() {
   const editor = useEditorState()
-  editor.loadStorefront(createDemoStorefront())
+  editor.loadStorefront(createEditorFixture())
   editor.selectedBlockId.value = 'products-coffee'
   return editor
 }
@@ -13,7 +13,7 @@ function createEditor() {
 describe('editor snapshots', () => {
   it('opens the storefront without selecting a layer on load or reload', () => {
     const editor = useEditorState()
-    const source = createDemoStorefront()
+    const source = createEditorFixture()
     editor.loadStorefront(source)
     expect(editor.selection.value).toBeNull()
 
@@ -27,7 +27,7 @@ describe('editor snapshots', () => {
   })
 
   it('isolates the loaded storefront from edits and repeated restores', () => {
-    const source = reactive(createDemoStorefront())
+    const source = reactive(createEditorFixture())
     const editor = useEditorState()
     editor.loadStorefront(source)
     const snapshot = editor.createSnapshot()
@@ -46,7 +46,7 @@ describe('editor snapshots', () => {
       expect(isReactive(editor.header.value?.links[0]?.action)).toBe(true)
       expect(isReactive(editor.footer.value)).toBe(true)
     }
-    expect(source).toEqual(createDemoStorefront())
+    expect(source).toEqual(createEditorFixture())
   })
 
   it('clears all areas when the storefront is unavailable', () => {
@@ -136,7 +136,7 @@ describe('editor snapshots', () => {
     editor.blocks.value = []
     editor.selectedBlockId.value = null
     const snapshot = editor.createSnapshot()
-    const { header, footer } = createDemoStorefront()
+    const { header, footer } = createEditorFixture()
     expect(snapshot).toEqual({
       header,
       blocks: [],
@@ -145,7 +145,7 @@ describe('editor snapshots', () => {
       savedSources: {},
     })
 
-    editor.loadStorefront(createDemoStorefront())
+    editor.loadStorefront(createEditorFixture())
     editor.restoreSnapshot(snapshot)
     expect(editor.blocks.value).toEqual([])
     expect(editor.selectedBlock.value).toBeUndefined()

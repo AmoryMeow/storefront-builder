@@ -1,10 +1,10 @@
 import { assert, describe, expect, it } from 'vitest'
 import { canShowButton } from '../../shared/utils/canShowButton'
 import { products } from '../../server/mocks/products'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 
 function setup() {
-  const { blocks } = createDemoStorefront()
+  const { blocks } = createEditorFixture()
   const [hero, list] = blocks
   assert(hero?.kind === 'hero' && list?.kind === 'product-list')
   return { hero, list, blocks }

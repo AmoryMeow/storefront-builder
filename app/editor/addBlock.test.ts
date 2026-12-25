@@ -1,6 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import type { StorefrontBlock } from '#shared/types/storefront'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { addBlock } from './addBlock'
 
 describe('addBlock', () => {
@@ -22,7 +22,7 @@ describe('addBlock', () => {
   })
 
   it('inserts an image with text with its own layout and a hidden button', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'image-with-text', 'hero-1')
     const added = blocks[1]
 
@@ -40,7 +40,7 @@ describe('addBlock', () => {
   })
 
   it('inserts a visible shipping announcement after the selected block', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'announcement', 'hero-1')
 
     expect(blocks[1]).toEqual({
@@ -54,7 +54,7 @@ describe('addBlock', () => {
   })
 
   it('inserts a centered story with text fields only', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'story', 'hero-1')
     const story = blocks[1]
 
@@ -74,7 +74,7 @@ describe('addBlock', () => {
   })
 
   it('inserts a centered quote with a separate author', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'quote', 'hero-1')
 
     expect(blocks[1]).toMatchObject({
@@ -89,7 +89,7 @@ describe('addBlock', () => {
   })
 
   it('inserts a FAQ with two distinct questions and answers', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'faq', 'hero-1')
     const faq = blocks[1]
     assert(faq?.kind === 'faq')
@@ -105,7 +105,7 @@ describe('addBlock', () => {
   })
 
   it('inserts an unfiltered grid after the selected block', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const id = addBlock(blocks, 'product-list', 'products-coffee')
 
     expect(blocks.map((block) => block.id)).toEqual([
@@ -134,7 +134,7 @@ describe('addBlock', () => {
   })
 
   it('appends a visible block when all existing blocks are hidden', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     for (const block of blocks) block.hidden = true
     const id = addBlock(blocks, 'hero', null)
 

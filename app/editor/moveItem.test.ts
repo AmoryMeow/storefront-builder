@@ -1,10 +1,10 @@
 import { assert, describe, expect, it } from 'vitest'
-import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { moveItem } from './moveItem'
 
 describe('moveItem', () => {
   it('moves a block to the requested position in either direction', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const original = [...blocks]
 
     moveItem(blocks, 'hero-1', 2)
@@ -19,7 +19,7 @@ describe('moveItem', () => {
   })
 
   it('keeps the same block and its settings when moving a hidden layer', () => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     const coffee = blocks[1]
     assert(coffee?.kind === 'product-list')
     coffee.hidden = true
@@ -38,8 +38,8 @@ describe('moveItem', () => {
     ['products-essentials', 3],
     ['products-coffee', 1],
   ] as const)('leaves the order unchanged for %s at index %i', (id, index) => {
-    const { blocks } = createDemoStorefront()
+    const { blocks } = createEditorFixture()
     moveItem(blocks, id, index)
-    expect(blocks).toEqual(createDemoStorefront().blocks)
+    expect(blocks).toEqual(createEditorFixture().blocks)
   })
 })

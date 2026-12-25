@@ -1,5 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import { createDemoStorefront } from '../../server/mocks/storefront'
+import { createEditorFixture } from './createEditorFixture'
 import { useEditorHistory } from '../composables/useEditorHistory'
 import { useEditorState } from '../composables/useEditorState'
 import { addBlock } from './addBlock'
@@ -7,7 +8,7 @@ import { moveItem } from './moveItem'
 
 function setup() {
   const editor = useEditorState()
-  editor.loadStorefront(createDemoStorefront())
+  editor.loadStorefront(createEditorFixture())
   editor.selectedBlockId.value = 'hero-1'
   const history = useEditorHistory(editor)
 
@@ -25,7 +26,7 @@ function setup() {
 describe('editor history', () => {
   it('restores header links and footer settings without content blocks', () => {
     const { editor, history } = setup()
-    editor.loadStorefront({ ...createDemoStorefront(), blocks: [] })
+    editor.loadStorefront({ ...createEditorFixture(), blocks: [] })
     expect(editor.selectedBlockId.value).toBeNull()
     const initial = editor.createSnapshot()
     history.edit(() => {
@@ -144,6 +145,8 @@ describe('editor history', () => {
   it('undoes the reset to the original storefront in one step', () => {
     const { editor, history, rename } = setup()
     const source = createDemoStorefront()
+    editor.loadStorefront(source)
+    editor.selectedBlockId.value = 'hero-1'
     rename('New arrivals')
     history.edit(() => {
       const header = editor.header.value

@@ -36,6 +36,14 @@ export function createDemoStorefront(): SavedStorefront {
     },
     blocks: [
       {
+        id: 'announcement-origin',
+        kind: 'announcement',
+        hidden: false,
+        title: 'Small-batch specialty coffee roasted in Belgrade',
+        textColor: '#fff9ed',
+        backgroundColor: '#344b3e',
+      },
+      {
         id: 'hero-1',
         kind: 'hero',
         hidden: false,
@@ -64,12 +72,34 @@ export function createDemoStorefront(): SavedStorefront {
           categories: { mode: 'include', ids: ['coffee'] },
         },
         sortBy: 'default',
-        productLimit: null,
+        productLimit: 3,
         layout: 'grid',
         productsPerRow: 3,
         card: createProductCardSettings(),
         textColor: '#281c15',
         backgroundColor: '#fffdf8',
+      },
+      {
+        id: 'pour-over-guide',
+        kind: 'image-with-text',
+        hidden: false,
+        title: 'A slower way to brew',
+        eyebrow: 'The pour-over ritual',
+        eyebrowIcon: 'coffee',
+        description:
+          'A glass dripper, a paper filter and a few unhurried minutes. Start with a medium grind and pour in slow circles.',
+        showButton: true,
+        buttonLabel: 'Explore brewing gear',
+        buttonAction: {
+          type: 'scroll-to-block',
+          blockId: 'products-essentials',
+        },
+        imageUrl: '/images/products/glass-dripper.webp',
+        imagePosition: 'right',
+        textAlign: 'left',
+        headingScalePercent: 100,
+        textColor: '#24372d',
+        backgroundColor: '#e8eee5',
       },
       {
         id: 'products-essentials',
@@ -81,12 +111,40 @@ export function createDemoStorefront(): SavedStorefront {
           categories: { mode: 'exclude', ids: ['coffee'] },
         },
         sortBy: 'default',
-        productLimit: null,
+        productLimit: 8,
         layout: 'carousel',
         productsPerRow: 3,
         card: createProductCardSettings(),
         textColor: '#281c15',
         backgroundColor: '#fffdf8',
+      },
+      {
+        id: 'brewing-faq',
+        kind: 'faq',
+        hidden: false,
+        title: 'Good to know',
+        textColor: '#281c15',
+        backgroundColor: '#f4eee4',
+        items: [
+          {
+            id: 'faq-first-coffee',
+            question: 'Which coffee should I start with?',
+            answer:
+              'Try Winter Blend if you like dark chocolate and candied orange. For a lighter, fruitier cup, look for Golden Hour in the catalog.',
+          },
+          {
+            id: 'faq-pour-over',
+            question: 'What do I need for pour-over?',
+            answer:
+              'Start with a dripper, a matching paper filter, a kettle and a mug or server. A kitchen scale helps you repeat the recipe you like.',
+          },
+          {
+            id: 'faq-storage',
+            question: 'How should I store my coffee?',
+            answer:
+              'Keep the bag sealed in a cool, dry cupboard away from direct light. Grind just before brewing for the most aroma.',
+          },
+        ],
       },
     ],
     footer: {
