@@ -56,6 +56,7 @@ function retry() {
         Back to storefront
       </button>
       <p v-if="store.data.value" class="brand">{{ store.data.value.name }}</p>
+      <StorefrontCartIndicator />
     </header>
     <section>
       <div class="heading">
@@ -153,6 +154,7 @@ button:focus-visible {
 }
 
 .brand {
+  margin-left: auto;
   text-align: right;
   font:
     710 26px / 1.1 'Fraunces Variable',
@@ -208,6 +210,7 @@ h2 {
 
 @container (max-width: 620px) {
   header {
+    gap: 10px;
     padding: 8px 16px;
   }
 
@@ -237,6 +240,16 @@ h2 {
   .products {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px 12px;
+  }
+}
+
+@container (max-width: 350px) {
+  header {
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 17px;
   }
 }
 </style>

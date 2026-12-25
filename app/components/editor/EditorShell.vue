@@ -5,6 +5,7 @@ import {
   imagePositions,
   type StorefrontBlock,
 } from '#shared/types/storefront'
+import { cartKey } from '~/types/cart'
 import { deviceWidths, type Device } from '~/types/device'
 import { layerKey, type LayerTarget } from '~/types/layer'
 
@@ -23,6 +24,20 @@ let catalogTrigger: HTMLElement | null = null
 const activePanel = ref<PanelId | null>(null)
 const { data: storefront, status, refresh } = await useFetch('/api/storefront')
 const storeProfile = useCachedStoreProfile()
+const { data: products } = useProductCatalog({ immediate: false })
+const cart = useCart(products)
+const cartOpen = ref(false)
+const previewCart = {
+  ...cart,
+  open() {
+    cartOpen.value = true
+  },
+}
+provide(
+  cartKey,
+  computed(() => (preview.value ? previewCart : null)),
+)
+
 const {
   data: categories,
   status: categoryStatus,
@@ -176,6 +191,7 @@ async function backToStorefront() {
 }
 
 function handleShortcut(event: KeyboardEvent) {
+  if (cartOpen.value) return
   if (event.defaultPrevented || event.isComposing || event.altKey) return
   if (preview.value) {
     if (event.key !== 'Escape') return
@@ -667,6 +683,21 @@ onMounted(() => {
         @back="backToStorefront"
       />
     </main>
+    <StorefrontCartDrawer
+      v-if="preview"
+      v-model="cartOpen"
+      :style="{ maxWidth: `${deviceWidths[device]}px` }"
+    />
+    <StorefrontCartNotice
+      v-if="previewPage && !cartOpen"
+      :key="previewPage"
+      class="cart-notice"
+      :count="cart.itemCount.value"
+      :persistent="
+        previewPage === 'storefront' && (header?.hidden || !header?.showCart)
+      "
+      @view="cartOpen = true"
+    />
 
     <div v-if="showRemovalNotice" class="notice" :inert="activePanel !== null">
       <span role="status">Block removed</span>
@@ -710,11 +741,12 @@ onMounted(() => {
 
 <style scoped>
 .editor {
+  --toolbar-height: 68px;
   position: fixed;
   inset: 0;
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr) 320px;
-  grid-template-rows: 68px minmax(0, 1fr);
+  grid-template-rows: var(--toolbar-height) minmax(0, 1fr);
   grid-template-areas:
     'toolbar toolbar toolbar'
     'layers canvas inspector';
@@ -740,6 +772,13 @@ onMounted(() => {
 .catalog {
   overflow: auto;
   background: var(--color-canvas);
+}
+
+.cart-notice {
+  grid-area: 2 / 1 / -1 / -1;
+  z-index: 1;
+  place-self: end center;
+  margin-bottom: max(20px, env(safe-area-inset-bottom));
 }
 
 .notice {
@@ -833,8 +872,9 @@ nav {
 
 @media (max-width: 960px) {
   .editor {
+    --toolbar-height: 60px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 60px minmax(0, 1fr) auto;
+    grid-template-rows: var(--toolbar-height) minmax(0, 1fr) auto;
     grid-template-areas: 'toolbar' 'canvas' 'dock';
   }
 
@@ -916,7 +956,7 @@ nav {
 
 @media (max-width: 640px) {
   .editor {
-    grid-template-rows: 103px minmax(0, 1fr) auto;
+    --toolbar-height: 103px;
   }
 }
 

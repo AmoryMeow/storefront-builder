@@ -2,6 +2,7 @@
 import { ImageOff } from '@lucide/vue'
 import type { Product } from '#shared/types/product'
 import type { ProductCardSettings } from '#shared/types/storefront'
+import { createPriceFormat } from '#shared/utils/createPriceFormat'
 
 const props = defineProps<{
   product: Product
@@ -11,19 +12,16 @@ const props = defineProps<{
 }>()
 
 const failedImageUrl = ref<string | null>(null)
+const photoUrl = computed(() => {
+  const url = props.product.imageUrl
+  return props.settings.showImage && url !== failedImageUrl.value ? url : null
+})
 const stockLabel = computed(() => {
   if (props.settings.stockStatus === 'hidden') return null
   if (props.product.stock === 0) return 'Out of stock'
   return props.settings.stockStatus === 'always' ? 'In stock' : null
 })
-const priceFormat = computed(
-  () =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: props.currency,
-      trailingZeroDisplay: 'stripIfInteger',
-    }),
-)
+const priceFormat = computed(() => createPriceFormat(props.currency))
 </script>
 
 <template>
@@ -33,19 +31,20 @@ const priceFormat = computed(
   >
     <div v-if="settings.showImage" class="photo">
       <img
-        v-if="product.imageUrl && product.imageUrl !== failedImageUrl"
-        :src="product.imageUrl"
+        v-if="photoUrl"
+        :src="photoUrl"
         alt=""
         loading="lazy"
-        @error="failedImageUrl = product.imageUrl"
+        @error="failedImageUrl = photoUrl"
       />
       <div v-else class="placeholder">
         <ImageOff :size="22" aria-hidden="true" />
         No image
       </div>
       <span v-if="stockLabel" class="stock">{{ stockLabel }}</span>
+      <StorefrontProductCartButton v-if="photoUrl" :product="product" />
     </div>
-    <div class="info">
+    <div class="info" :class="{ 'without-photo': !photoUrl }">
       <p v-if="settings.showCategory && product.categoryName" class="category">
         {{ product.categoryName }}
       </p>
@@ -70,12 +69,15 @@ const priceFormat = computed(
       <span v-if="!settings.showImage && stockLabel" class="stock">{{
         stockLabel
       }}</span>
+      <StorefrontProductCartButton v-if="!photoUrl" :product="product" />
     </div>
   </article>
 </template>
 
 <style scoped>
 article {
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -107,7 +109,7 @@ img {
 }
 
 .stock {
-  justify-self: start;
+  align-self: flex-start;
   padding: 5px 9px;
   border-radius: 14px;
   background: color-mix(in srgb, currentColor 8%, transparent);
@@ -117,14 +119,16 @@ img {
 
 .photo .stock {
   position: absolute;
-  bottom: 8px;
+  top: 8px;
   left: 8px;
   background: #fffdf8;
   color: #281c15;
 }
 
 .info {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   gap: 6px;
 }
 
@@ -134,6 +138,43 @@ img {
 
 .photo + .info {
   margin-top: 12px;
+}
+
+.photo .add-to-cart {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+
+.without-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+}
+
+.without-photo .details {
+  display: contents;
+}
+
+.without-photo :is(h3, .category, .description, .stock) {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.without-photo .price,
+.without-photo .add-to-cart {
+  order: 1;
+}
+
+.without-photo .price {
+  flex-wrap: wrap;
+}
+
+.without-photo .add-to-cart {
+  grid-column: 2;
+  border: 1px solid #281c1533;
+  box-shadow: none;
 }
 
 .category {
@@ -196,6 +237,12 @@ del {
 
 .featured .description {
   font-size: 14px;
+}
+
+@container (max-width: 550px) {
+  article {
+    --cart-button-size: 44px;
+  }
 }
 
 @container (min-width: 400px) {

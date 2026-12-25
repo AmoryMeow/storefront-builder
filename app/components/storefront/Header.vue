@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Menu, ShoppingBag, X } from '@lucide/vue'
+import { Menu, X } from '@lucide/vue'
 import type { Store } from '#shared/types/store'
 import type { NavigationLink, StorefrontHeader } from '#shared/types/storefront'
 
@@ -69,12 +69,10 @@ function closeMenu(event?: KeyboardEvent) {
         </StorefrontAction>
       </li>
     </ul>
-    <ShoppingBag
+    <StorefrontCartIndicator
       v-if="settings.showCart"
       class="bag"
-      :size="21"
-      role="img"
-      aria-label="Shopping bag"
+      @click="menuOpen = false"
     />
   </header>
 </template>
@@ -105,10 +103,6 @@ img {
   width: 40px;
   height: 40px;
   object-fit: contain;
-}
-
-img,
-.bag {
   flex-shrink: 0;
 }
 

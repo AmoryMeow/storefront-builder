@@ -1,8 +1,5 @@
 import type { Product, ProductSort } from '../types/product'
-
-function sellingPrice(product: Product) {
-  return product.discountPrice ?? product.price
-}
+import { sellingPrice } from './sellingPrice'
 
 export function sortProducts(
   products: readonly Product[],
